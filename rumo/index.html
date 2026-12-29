@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rumo REST API Reference</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1d2127; --muted: #5b6573; --line: #dde2e8; --code-bg: #f4f6f8;
+  --accent: #1f5fa8; --get: #1e7b46; --put: #9a5b00; --post: #1f5fa8; --delete: #b3261e;
+  --note-bg: #fff8e6; --note-line: #e6c16a; --todo: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15181c; --fg: #e3e7ec; --muted: #9aa5b3; --line: #2c333b; --code-bg: #1e2329;
+    --accent: #7fb2ec; --get: #5cc48a; --put: #e0a650; --post: #7fb2ec; --delete: #f08a82;
+    --note-bg: #2a2416; --note-line: #7a6326; --todo: #f08a82;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.layout { display: grid; grid-template-columns: 18rem minmax(0, 1fr); max-width: 90rem; margin: 0 auto; }
+#toc { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 1.5rem 1rem 2rem 1.5rem; border-right: 1px solid var(--line); font-size: 13px; }
+#toc h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 .75rem; border: 0; padding: 0; }
+#toc ol { list-style: none; margin: 0; padding: 0; }
+#toc > ol > li { margin: 0 0 .6rem; }
+#toc > ol > li > a { font-weight: 600; }
+#toc ol.eps { margin: .25rem 0 0 .5rem; }
+#toc ol.eps a { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+#toc a { color: var(--fg); text-decoration: none; display: block; padding: 1px 0; }
+#toc a:hover { color: var(--accent); }
+main { padding: 2rem 3rem 6rem; min-width: 0; }
+header.doc h1 { font-size: 28px; margin: 0 0 .25rem; }
+header.doc p.sub { color: var(--muted); margin: 0 0 2rem; }
+h2 { font-size: 22px; margin: 3rem 0 1rem; padding-bottom: .4rem; border-bottom: 2px solid var(--line); }
+h3 { font-size: 17px; margin: 0 0 .5rem; }
+h4 { font-size: 14px; margin: 1.25rem 0 .5rem; }
+a { color: var(--accent); }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+:not(pre) > code { background: var(--code-bg); padding: 1px 4px; border-radius: 3px; }
+pre { background: var(--code-bg); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; line-height: 1.45; }
+section.ep { border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.25rem; margin: 0 0 1.25rem; }
+section.ep h3 code { background: none; padding: 0; font-size: 15px; }
+div.m { border-top: 1px solid var(--line); margin-top: .9rem; padding-top: .75rem; }
+.verb { display: inline-block; min-width: 4.2rem; text-align: center; font: 700 12px/1.9 ui-monospace, Menlo, Consolas, monospace; color: #fff; border-radius: 4px; padding: 0 .4rem; }
+.verb.get { background: var(--get); } .verb.put { background: var(--put); } .verb.post { background: var(--post); } .verb.delete { background: var(--delete); }
+@media (prefers-color-scheme: dark) { .verb { color: #111; } }
+.role { color: var(--muted); font-size: 13px; margin-left: .5rem; }
+table { border-collapse: collapse; width: 100%; margin: .5rem 0 1rem; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: .35rem .6rem; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+td:first-child { white-space: nowrap; }
+p.note { background: var(--note-bg); border-left: 3px solid var(--note-line); padding: .5rem .75rem; border-radius: 0 4px 4px 0; }
+.todo { color: var(--todo); font-weight: 600; }
+@media (max-width: 900px) { .layout { display: block; } #toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); } main { padding: 1.5rem 1rem 4rem; } }
+@media print { #toc { display: none; } .layout { display: block; } section.ep { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav id="toc"><h2>Contents</h2><ol>
+<li><a href="#auth">Authentication and conventions</a>
+</li>
+<li><a href="#accounts">Login and accounts</a>
+<ol class="eps"><li><a href="#login"><code>/api/login</code></a></li><li><a href="#logout"><code>/api/logout</code></a></li><li><a href="#users-me"><code>/api/users/me</code></a></li><li><a href="#users-me-password"><code>/api/users/me/password</code></a></li><li><a href="#users"><code>/api/users</code></a></li><li><a href="#users-name"><code>/api/users/&lt;name&gt;</code></a></li></ol>
+</li>
+<li><a href="#inputs">Inputs</a>
+<ol class="eps"><li><a href="#input"><code>/api/input</code></a></li><li><a href="#input-n"><code>/api/input/&lt;n&gt;</code></a></li><li><a href="#input-restart-n"><code>/api/input/restart/&lt;n&gt;</code></a></li><li><a href="#input-name-n"><code>/api/input/name/&lt;n&gt;</code></a></li><li><a href="#input-audioPairs-n"><code>/api/input/audioPairs/&lt;n&gt;</code></a></li><li><a href="#input-audioAlarm-n"><code>/api/input/audioAlarm/&lt;n&gt;</code></a></li></ol>
+</li>
+<li><a href="#input-media">Media files (pcap playback)</a>
+<ol class="eps"><li><a href="#media"><code>/api/media</code></a></li><li><a href="#media-name"><code>/api/media/&lt;name&gt;</code></a></li></ol>
+</li>
+<li><a href="#input-pcap">Packet recording</a>
+<ol class="eps"><li><a href="#pcap"><code>/api/pcap</code></a></li><li><a href="#pcap-n"><code>/api/pcap/&lt;n&gt;</code></a></li><li><a href="#pcap-n-file"><code>/api/pcap/&lt;n&gt;/file</code></a></li><li><a href="#s3"><code>/api/s3</code></a></li><li><a href="#s3creds"><code>/api/s3creds</code></a></li></ol>
+</li>
+<li><a href="#outputs">Outputs</a>
+<ol class="eps"><li><a href="#dest"><code>/api/dest</code></a></li><li><a href="#dest-n"><code>/api/dest/&lt;n&gt;</code></a></li><li><a href="#dest-name-n"><code>/api/dest/name/&lt;n&gt;</code></a></li><li><a href="#dest-n-source"><code>/api/dest/&lt;n&gt;/source</code></a></li><li><a href="#source-set"><code>/api/source/set</code></a></li></ol>
+</li>
+<li><a href="#monitoring">Monitoring and statistics</a>
+<ol class="eps"><li><a href="#api-allstats"><code>/api/allstats</code></a></li><li><a href="#api-stats"><code>/api/stats</code></a></li><li><a href="#api-outstats"><code>/api/outstats</code></a></li><li><a href="#input-stats">Per-input stats object</a></li><li><a href="#output-stats">Per-output stats object</a></li><li><a href="#api-stats-reset"><code>/api/stats/reset</code></a></li><li><a href="#api-etr101290-status"><code>/api/etr101290/status</code></a></li></ol>
+</li>
+<li><a href="#alarms">Alarms and analysis settings</a>
+<ol class="eps"><li><a href="#api-alarms-status"><code>/api/alarms/status</code></a></li><li><a href="#api-alarms"><code>/api/alarms</code></a></li><li><a href="#input-audioAlarm"><code>/api/input/audioAlarm</code></a></li><li><a href="#api-etr101290"><code>/api/etr101290</code></a></li></ol>
+</li>
+<li><a href="#events">Event log</a>
+<ol class="eps"><li><a href="#api-events"><code>/api/events</code></a></li></ol>
+</li>
+<li><a href="#webhooks">Webhooks</a>
+<ol class="eps"><li><a href="#api-webhooks-topics"><code>/api/webhooks/topics</code></a></li><li><a href="#api-webhooks"><code>/api/webhooks</code></a></li><li><a href="#api-webhooks-n"><code>/api/webhooks/&lt;id&gt;</code></a></li><li><a href="#api-webhooks-n-test"><code>/api/webhooks/&lt;id&gt;/test</code></a></li></ol>
+</li>
+<li><a href="#pictures">Pictures and streams</a>
+<ol class="eps"><li><a href="#thumb-n-jpg"><code>/thumb&lt;n&gt;.jpg</code></a></li><li><a href="#hls-name-file"><code>/hls/&lt;name&gt;/&lt;file&gt;</code></a></li></ol>
+</li>
+<li><a href="#server">Server, HTTPS and name</a>
+<ol class="eps"><li><a href="#caps"><code>/api/caps</code></a></li><li><a href="#system-name"><code>/api/system/name</code></a></li><li><a href="#web-https"><code>/api/web/https</code></a></li><li><a href="#web-http"><code>/api/web/http</code></a></li><li><a href="#web-tlscert"><code>/api/web/tlscert</code></a></li></ol>
+</li>
+<li><a href="#system">Host status</a>
+<ol class="eps"><li><a href="#system-health"><code>/api/system/health</code></a></li><li><a href="#system-sysinfo"><code>/api/system/sysinfo</code></a></li><li><a href="#system-info"><code>/api/system/info</code></a></li><li><a href="#system-network"><code>/api/system/network</code></a></li><li><a href="#system-network-name"><code>/api/system/network/&lt;name&gt;</code></a></li><li><a href="#system-network-stats"><code>/api/system/network/stats</code> and <code>/api/system/network/&lt;name&gt;/stats</code></a></li><li><a href="#system-timezone"><code>/api/system/timezone</code></a></li></ol>
+</li>
+<li><a href="#system-netdiag">Network diagnostics</a>
+<ol class="eps"><li><a href="#system-net-ping"><code>/api/system/net/ping</code></a></li><li><a href="#system-net-traceroute"><code>/api/system/net/traceroute</code></a></li><li><a href="#system-net-result"><code>/api/system/net/result</code></a></li><li><a href="#system-net-cancel"><code>/api/system/net/cancel</code></a></li></ol>
+</li>
+</ol></nav>
+<main>
+<header class="doc">
+<h1>Rumo REST API Reference</h1>
+<p class="sub">TxRx Data Rumo, software version 2.17</p>
+</header>
+<p>Every Rumo setting the web UI can change, and every status it shows, is available over an HTTP/JSON API on the server Rumo runs on. This reference covers the endpoints intended for integration: inputs, outputs, monitoring and alarms, events and webhooks, packet capture, user accounts, HTTPS, and host status.</p>
+<p>All paths are relative to Rumo's web address, for example <code>http://192.168.1.50:8000/api/allstats</code>. Request and response bodies are JSON unless an entry says otherwise. Input and output numbers in paths are indexes as described in each entry. Fields not listed are reserved: send only what is documented, and ignore unknown fields in responses, since new releases add fields.</p>
+<h2 id="auth">Authentication and conventions</h2>
+<p>Every request whose path starts with <code>/api/</code> is checked for a login first. Rumo works out who the caller is, then checks that caller's role against the path and method. This chapter describes that check and the conventions every endpoint shares. Paths outside <code>/api/</code>, such as the web UI's own files, input thumbnails and HLS outputs under <code>/hls/</code>, need no login.</p>
+
+<h3 id="auth-credentials">Supplying credentials</h3>
+<p>A request can identify itself in any of these ways. Only one is read per request, in this order of precedence:</p>
+<ol>
+  <li><strong>HTTP Basic</strong>: <code>Authorization: Basic &lt;base64 of user:password&gt;</code>. A client may send Basic credentials on every call.</li>
+  <li><strong>Bearer token</strong>: <code>Authorization: Bearer &lt;token&gt;</code>, where the token comes from <a href="#login"><code>/api/login</code></a>.</li>
+  <li><strong>Cookie</strong>: a cookie named <code>access_token</code> holding the token. This is read only when there is no <code>Authorization</code> header.</li>
+  <li><strong>Query parameter</strong>: <code>?access_token=&lt;token&gt;</code>. This is read only when the request has neither an <code>Authorization</code> header nor a <code>Cookie</code> header.</li>
+</ol>
+<p class="note">If a request carries any <code>Cookie</code> header, the <code>access_token</code> query parameter is ignored, even when none of the cookies is <code>access_token</code>. Clients running in a browser that sends other cookies should use the Bearer header or the cookie, not the query parameter. Likewise, an <code>Authorization</code> header that is neither Basic nor Bearer stops the cookie and query parameter from being read.</p>
+<p>A typical script logs in once with Basic credentials and then uses the token:</p>
+<pre><code>curl -s -u operator1:secret-pass http://192.168.1.50:8000/api/login
+curl -s -H "Authorization: Bearer 3f9c0e2a7b6d4c1e8a5f0b2d9e7c6a4b1f3e5d7c9b0a2e4f6d8c1b3a5e7f9d0c" http://192.168.1.50:8000/api/stats</code></pre>
+
+<h3 id="auth-sessions">Sessions</h3>
+<ul>
+  <li>A token is 64 lowercase hexadecimal characters.</li>
+  <li>A session expires after 24 hours (86400 seconds) without use. Every request made with the token resets that idle timer, so an active session does not expire. <code>/api/login</code> reports the figure as <code>expires_in</code>.</li>
+  <li>Each account can hold up to 16 sessions. A 17th login drops that account's least recently used session.</li>
+  <li>Restarting or upgrading Rumo ends every session, and clients must log in again.</li>
+  <li>An account's sessions are all revoked when an admin changes its password or role, or deletes it. When users change their own password, every other session of theirs is revoked, and the session that made the change is kept.</li>
+  <li>An unknown, expired or revoked token gets the same reply as no credentials at all: <code>403</code> <code>{"status":false,"message":"Not authorized"}</code>.</li>
+</ul>
+
+<h3 id="auth-ratelimit">Failed-login limiting</h3>
+<p>Failed password checks are counted per client IP address. Ten failures within 300 seconds lock that address out for 300 seconds. The tenth failure is itself answered with the lockout. While the address is locked out, every request from it that carries Basic credentials is answered <code>429</code> <code>{"status":false,"message":"Too many failed logins; try again later"}</code>, even when the password is right. A successful Basic login clears the count for that address.</p>
+<p>A wrong <code>old_pass</code> on <a href="#users-me-password"><code>/api/users/me/password</code></a> counts as a failure. Requests made with a token are not counted and are not refused during a lockout. Clients behind one NAT or proxy share an address, and so share its lockout.</p>
+
+<h3 id="auth-accounts">Accounts and temporary passwords</h3>
+<ul>
+  <li>User names are 1 to 64 characters from <code>A-Z a-z 0-9 . _ @ -</code>. Passwords are 8 to 128 printable ASCII characters (0x20 to 0x7E).</li>
+  <li>Rumo holds up to 32 accounts.</li>
+  <li>A new installation has a single admin account with a default password, supplied with Rumo. Change this password or replace the account when you set Rumo up.</li>
+  <li>The last remaining admin account cannot be deleted or given a lesser role. Rumo refuses with <code>409</code>.</li>
+  <li>An account is marked <code>temp</code> when its password was chosen by someone other than its user: an admin created the account, an admin reset its password, or a remote password reset issued by TxRx set it. The flag clears when users set their own password through <a href="#users-me-password"><code>/api/users/me/password</code></a>. The flag is informational only. A temp account works normally, and the API restricts nothing because of it. <code>/api/login</code> and <code>/api/users/me</code> report it so a client can ask the user to choose a new password.</li>
+</ul>
+
+<h3 id="auth-roles">Roles</h3>
+<p>There are three roles, in increasing order of privilege: <code>viewer</code>, <code>operator</code> and <code>admin</code>. A role includes everything the roles below it may do.</p>
+<p>Unless the table below says otherwise for a route:</p>
+<ul>
+  <li><strong>Reads</strong> (<code>GET</code>, <code>HEAD</code>, <code>OPTIONS</code>) are open to every role.</li>
+  <li><strong>Writes</strong> (any other method: <code>PUT</code>, <code>POST</code>, <code>DELETE</code>, <code>PATCH</code>) need <code>admin</code>.</li>
+  <li><code>admin</code> may do anything.</li>
+  <li><code>/api/login</code>, <code>/api/logout</code>, <code>/api/users/me</code> and <code>/api/users/me/password</code> are open to every role with any method.</li>
+</ul>
+<p>The exceptions are listed below. For these, the minimum role applies to every method, including <code>GET</code>. That covers paths that act whatever the method is, and paths whose <code>GET</code> reply can contain credentials. In a pattern, <code>*</code> matches one path segment (no <code>/</code>), and <code>#</code> matches anything including further segments.</p>
+<table class="fields">
+  <tr><th>Path</th><th>Minimum role</th></tr>
+  <tr><td><code>/api/input/restart/*</code></td><td>operator</td></tr>
+  <tr><td><code>/api/dest/*/source</code></td><td>operator</td></tr>
+  <tr><td><code>/api/source/set</code></td><td>operator</td></tr>
+  <tr><td><code>/api/stats/reset</code></td><td>operator</td></tr>
+  <tr><td><code>/api/input</code>, <code>/api/input/&lt;n&gt;</code></td><td>admin</td></tr>
+  <tr><td><code>/api/input/name/*</code></td><td>admin</td></tr>
+  <tr><td><code>/api/dest</code>, <code>/api/dest/&lt;n&gt;</code></td><td>admin</td></tr>
+  <tr><td><code>/api/dest/name/*</code></td><td>admin</td></tr>
+  <tr><td><code>/api/webhooks#</code></td><td>admin</td></tr>
+  <tr><td><code>/api/s3creds</code></td><td>admin</td></tr>
+  <tr><td><code>/api/system/net/cancel</code></td><td>admin</td></tr>
+  <tr><td><code>/api/users#</code> (except the self-service routes above)</td><td>admin</td></tr>
+</table>
+<p>A caller without the role gets <code>403</code> <code>{"status":false,"message":"Insufficient privileges"}</code>.</p>
+
+<h3 id="auth-redaction">Secrets in replies</h3>
+<ul>
+  <li><strong>SRT passphrases</strong> are never returned, to any role. A URI that has one is returned with <code>passphrase=********</code>. Sending that placeholder back in a <code>PUT</code> keeps the stored passphrase, and sending anything else replaces it.</li>
+  <li><strong>BISS keys</strong> are never returned. A <code>scrambling</code> object reports <code>keySet</code> instead.</li>
+  <li><strong>Webhook secrets, S3 secret keys and the HTTPS private key</strong> can be written but not read.</li>
+  <li><strong>Viewers and operators</strong> can read <code>/api/stats</code>, <code>/api/outstats</code>, <code>/api/allstats</code> and <code>/api/events</code>, but every URI in them loses its query string (<code>?...</code>) and any <code>user:password@</code> part.</li>
+</ul>
+
+<h3 id="auth-envelope">Replies and status codes</h3>
+<p>Replies are JSON, sent with <code>Content-Type: application/json</code> and <code>Cache-Control: no-cache</code>. A <code>GET</code> that returns data returns the data object or array directly. Writes, and every error, return a common envelope:</p>
+<pre><code>{"status":true,"message":"Success"}</code></pre>
+<pre><code>{"status":false,"message":"Invalid bufferMs (expected integer 0..10000)"}</code></pre>
+<p><code>status</code> is <code>true</code> for a 2xx code and <code>false</code> otherwise. <code>message</code> is meant for people: show it to the user or log it, and do not parse it. Creating an input, output or webhook adds its number to the envelope. Replies under <code>/api/system/</code> use a slightly different envelope, described in <a href="#system">Host status</a>. The request's <code>Content-Type</code> header is not checked: bodies are parsed as JSON whatever it says.</p>
+<p>The status codes used across the API:</p>
+<table class="fields">
+  <tr><th>Code</th><th>Meaning</th></tr>
+  <tr><td><code>200</code></td><td>Success.</td></tr>
+  <tr><td><code>201</code></td><td>Created (account creation).</td></tr>
+  <tr><td><code>400</code></td><td>The body is malformed or a value was refused. <code>message</code> names the problem.</td></tr>
+  <tr><td><code>403</code></td><td><code>"Not authorized"</code>: no valid credentials. <code>"Insufficient privileges"</code>: the caller's role is too low. Some endpoints also use 403 for their own refusals, such as a wrong current password.</td></tr>
+  <tr><td><code>404</code></td><td>No such item (account, input, output, file), or for some paths a body that could not be used. A path that does not exist gets a plain-text <code>Not found</code> instead of JSON.</td></tr>
+  <tr><td><code>405</code></td><td>The route does not accept that method: <code>{"status":false,"message":"Unknown method"}</code>.</td></tr>
+  <tr><td><code>406</code></td><td>A limit has been reached: the licensed number of inputs, or the most outputs Rumo takes.</td></tr>
+  <tr><td><code>409</code></td><td>The request conflicts with the current state, for example the last admin account, a duplicate account name, or a recording that is already running.</td></tr>
+  <tr><td><code>429</code></td><td>The caller's address is locked out after failed logins.</td></tr>
+  <tr><td><code>500</code></td><td>The request could not be carried out. <code>POST /api/dest</code> also uses this for a body it refuses.</td></tr>
+</table>
+<p class="note"><code>401</code> is never sent. A request without valid credentials gets <code>403</code> <code>"Not authorized"</code> and no <code>WWW-Authenticate</code> header, so a browser will not show a password prompt. Clients should treat that exact message as "log in again". Individual endpoints use a few other codes (for example <code>411</code>, <code>503</code> and <code>507</code>), and these are documented where they occur.</p>
+
+<h3 id="auth-transport">HTTP, HTTPS and CORS</h3>
+<ul>
+  <li><strong>Plain HTTP</strong> is on by default, on port 8000, or the first port of the range the installation was given. It can be turned off once HTTPS is working. See <a href="#web-http"><code>/api/web/http</code></a>.</li>
+  <li><strong>HTTPS</strong> is off until it is turned on with <a href="#web-https"><code>/api/web/https</code></a> or by installing a certificate with <code>deploy-rumo --cert</code>. It uses the second port of the range, 8001 by default. Until a certificate is installed Rumo uses a self-signed one, so clients must either accept it (checking its fingerprint against <a href="#web-tlscert"><code>/api/web/tlscert</code></a>) or have a trusted certificate installed.</li>
+  <li>Basic credentials and tokens are readable by anyone on the network when sent over plain HTTP. Use HTTPS for any remote client.</li>
+  <li>HTTP, HTTPS and certificate changes take effect a moment after the reply is sent. Open connections to the web port are closed, so clients should expect to reconnect. Inputs and outputs are not interrupted.</li>
+  <li><strong>CORS</strong>: <code>/api/</code> replies carry no <code>Access-Control-*</code> headers, so a web page served from another origin cannot call the API from a browser. Only HLS outputs under <code>/hls/</code> send <code>Access-Control-Allow-Origin: *</code>.</li>
+</ul>
+
+<h2 id="accounts">Login and accounts</h2>
+<p>These endpoints sign callers in and out and manage Rumo's accounts. The four self-service routes (<code>/api/login</code>, <code>/api/logout</code>, <code>/api/users/me</code>, <code>/api/users/me/password</code>) are open to every role. Everything else under <code>/api/users</code> is admin-only for every method, including <code>GET</code>.</p>
+
+<section class="ep" id="login">
+  <h3><code>/api/login</code></h3>
+  <p>Creates a session token from Basic credentials, or reports on the caller's existing session. The route accepts any method and ignores the body.</p>
+  <div class="m"><span class="verb post">POST</span> <span class="verb get">GET</span> <span class="role">Role: any (self-service)</span>
+    <p>The reply depends on how the caller authenticated:</p>
+    <ul>
+      <li><strong>Basic credentials</strong>: a new session is created and its token returned. An <code>auth.login</code> event is logged.</li>
+      <li><strong>An existing token</strong>: the same token is returned, and no new session is created.</li>
+    </ul>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>user</code></td><td>string</td><td>Account name.</td></tr>
+      <tr><td><code>token</code></td><td>string</td><td>Session token for the Bearer header, <code>access_token</code> cookie or query parameter.</td></tr>
+      <tr><td><code>role</code></td><td>string</td><td><code>"viewer"</code>, <code>"operator"</code> or <code>"admin"</code>.</td></tr>
+      <tr><td><code>expires_in</code></td><td>integer</td><td>Idle timeout in seconds, always 86400. The session ends after this long without use.</td></tr>
+      <tr><td><code>temp</code></td><td>boolean</td><td><code>true</code> when the password was set by an admin or a remote reset and the user has not yet chosen their own.</td></tr>
+      <tr><td><code>local</code></td><td>boolean</td><td>Always <code>false</code> for a logged-in account.</td></tr></table>
+    <pre><code>curl -s -u operator1:secret-pass http://192.168.1.50:8000/api/login</code></pre>
+    <pre><code>{"expires_in":86400,"local":false,"role":"operator","temp":false,"token":"3f9c0e2a7b6d4c1e8a5f0b2d9e7c6a4b1f3e5d7c9b0a2e4f6d8c1b3a5e7f9d0c","user":"operator1"}</code></pre>
+    <p>Responses: <code>200</code> as above; <code>403</code> <code>"Not authorized"</code> for a wrong user name or password (Rumo does not say which); <code>429</code> while the caller's address is locked out.</p>
+  </div>
+</section>
+
+<section class="ep" id="logout">
+  <h3><code>/api/logout</code></h3>
+  <p>Ends the session that the request's token belongs to. The route accepts any method.</p>
+  <div class="m"><span class="verb post">POST</span> <span class="verb get">GET</span> <span class="role">Role: any (self-service)</span>
+    <p>Called with a token, it revokes that token. Called with Basic credentials, there is no session to end, and it does nothing but still reports success. Other sessions of the same account are not affected.</p>
+    <pre><code>{"status":true,"message":"Logged out"}</code></pre>
+    <p>Responses: <code>200</code>; <code>403</code> <code>"Not authorized"</code> when the token is already invalid.</p>
+  </div>
+</section>
+
+<section class="ep" id="users-me">
+  <h3><code>/api/users/me</code></h3>
+  <p>Who the caller is. The route answers the same for any method.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: any (self-service)</span>
+    <p>Returns the caller's account name, role and flags. Unlike <code>/api/login</code>, it never creates a session.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>user</code></td><td>string</td><td>Account name.</td></tr>
+      <tr><td><code>role</code></td><td>string</td><td><code>"viewer"</code>, <code>"operator"</code> or <code>"admin"</code>.</td></tr>
+      <tr><td><code>temp</code></td><td>boolean</td><td>The password was set by someone other than the user.</td></tr>
+      <tr><td><code>local</code></td><td>boolean</td><td>Always <code>false</code> for a logged-in account.</td></tr></table>
+    <pre><code>{"local":false,"role":"operator","temp":true,"user":"operator1"}</code></pre>
+  </div>
+</section>
+
+<section class="ep" id="users-me-password">
+  <h3><code>/api/users/me/password</code></h3>
+  <p>Lets users change their own password.</p>
+  <div class="m"><span class="verb put">PUT</span> <span class="verb post">POST</span> <span class="role">Role: any (self-service)</span>
+    <p>Checks the current password, sets the new one and clears the account's <code>temp</code> flag. Every other session of the account is revoked, and the session that made the request stays valid. The change is saved to the configuration.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>old_pass</code></td><td>string</td><td>Required. The current password. A wrong value counts as a failed login for the caller's address.</td></tr>
+      <tr><td><code>new_pass</code></td><td>string</td><td>Required. 8 to 128 printable ASCII characters.</td></tr></table>
+    <pre><code>{"old_pass":"Temp-Pass-1","new_pass":"my own passphrase"}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Password changed"}</code>; <code>400</code> when either field is missing or not a string, or when <code>new_pass</code> is not acceptable; <code>403</code> <code>"Wrong password"</code> when <code>old_pass</code> is wrong, and also, with the same message, while the caller's address is locked out; <code>404</code> when the account has been deleted; <code>405</code> for any other method.</p>
+  </div>
+</section>
+
+<section class="ep" id="users">
+  <h3><code>/api/users</code></h3>
+  <p>The list of accounts, and account creation. Admin only for every method.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: admin</span>
+    <p>Returns every account as an array. Passwords are never returned.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>user</code></td><td>string</td><td>Account name.</td></tr>
+      <tr><td><code>role</code></td><td>string</td><td><code>"viewer"</code>, <code>"operator"</code> or <code>"admin"</code>.</td></tr>
+      <tr><td><code>temp</code></td><td>boolean</td><td>The password was set by an admin or a remote reset.</td></tr></table>
+    <pre><code>[{"role":"admin","temp":false,"user":"TxRx"},{"role":"operator","temp":true,"user":"operator1"},{"role":"viewer","temp":false,"user":"wall.display"}]</code></pre>
+  </div>
+  <div class="m"><span class="verb post">POST</span> <span class="role">Role: admin</span>
+    <p>Creates an account. The new account is marked <code>temp</code>, because the admin chose its password. The change is saved to the configuration and logged as an <code>auth.user_created</code> event.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>user</code></td><td>string</td><td>Required. 1 to 64 characters from <code>A-Z a-z 0-9 . _ @ -</code>.</td></tr>
+      <tr><td><code>pass</code></td><td>string</td><td>Required. 8 to 128 printable ASCII characters.</td></tr>
+      <tr><td><code>role</code></td><td>string</td><td>Required. <code>"admin"</code>, <code>"operator"</code> or <code>"viewer"</code>.</td></tr></table>
+    <pre><code>{"user":"operator1","pass":"Temp-Pass-1","role":"operator"}</code></pre>
+    <p>Responses: <code>201</code> <code>{"status":true,"message":"Created"}</code>; <code>400</code> when a field is missing, not a string or not acceptable; <code>409</code> when the name is taken or Rumo already holds 32 accounts.</p>
+  </div>
+  <p>Any other method gets <code>405</code>.</p>
+</section>
+
+<section class="ep" id="users-name">
+  <h3><code>/api/users/&lt;name&gt;</code></h3>
+  <p>Changes or deletes one account, named in the path. Admin only for every method.</p>
+  <div class="m"><span class="verb put">PUT</span> <span class="role">Role: admin</span>
+    <p>Sets a new password, a new role, or both. No old password is needed. A password set this way marks the account <code>temp</code>, unless admins are setting their own. Every session of the account is revoked, including the caller's own if admins change their own account this way. The change is saved to the configuration.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>pass</code></td><td>string</td><td>Optional. New password, 8 to 128 printable ASCII characters.</td></tr>
+      <tr><td><code>role</code></td><td>string</td><td>Optional. <code>"admin"</code>, <code>"operator"</code> or <code>"viewer"</code>.</td></tr></table>
+    <p>At least one of the two must be present. A field that is not a string is treated as absent.</p>
+    <pre><code>{"role":"viewer"}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Updated"}</code>; <code>400</code> when the body is not a JSON object, has neither field, or a value is not acceptable; <code>404</code> <code>"No such user"</code>; <code>409</code> when the change would demote the last admin.</p>
+  </div>
+  <div class="m"><span class="verb delete">DELETE</span> <span class="role">Role: admin</span>
+    <p>Deletes the account and revokes all of its sessions. The change is saved to the configuration and logged as an <code>auth.user_deleted</code> event.</p>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Deleted"}</code>; <code>404</code> <code>"No such user"</code>; <code>409</code> when the account is the last admin.</p>
+  </div>
+  <p><code>GET</code>, <code>POST</code> and any other method get <code>405</code>. To read one account, use <code>GET /api/users</code>.</p>
+</section>
+
+<h2 id="inputs">Inputs</h2>
+<p>Each input is one source: a URI plus how it is received, descrambled and decoded for the thumbnail and meters. All inputs run at the same time, and each output chooses which of them it sends (see <a href="#outputs">Outputs</a>). Inputs are addressed by a 0-based index <code>&lt;n&gt;</code>. There are always at least two, and up to 8 with a license for them. Every successful change on these paths is saved.</p>
+<p>The <code>/api/input</code> and <code>/api/input/&lt;n&gt;</code> paths are admin only, reads included. Viewers and operators get each input's name and state from <a href="#api-stats"><code>/api/stats</code></a>.</p>
+
+<section id="input-uris">
+  <h3>Input URIs</h3>
+  <p>The <code>uri</code> field selects the input type by its scheme. Query parameters are options for that input type. When a URI is returned, its query parameters come back sorted by name. Ports in <code>udp://</code>, <code>rtp://</code>, <code>sip://</code> and SRT listener URIs must be ones Rumo can receive on: see <code>stream_ports</code> in <a href="#caps"><code>/api/caps</code></a>.</p>
+  <table class="fields"><tr><th>Scheme</th><th>Form and options</th></tr>
+    <tr><td><code>udp://</code></td><td><code>udp://&lt;address&gt;:&lt;port&gt;</code>. Receives an MPEG transport stream on <code>&lt;address&gt;:&lt;port&gt;</code>. Use <code>0.0.0.0</code> for any local address. Options:
+      <ul>
+        <li><code>localaddr=&lt;ip&gt;</code>: the local interface address to join a multicast group on. A multicast group is only joined when <code>localaddr</code> is given. Multicast also needs Rumo to run on the server's own network (<code>deploy-rumo --host-network</code>).</li>
+        <li><code>sources=&lt;ip&gt;[,&lt;ip&gt;...]</code>: accept these senders only. With <code>localaddr</code>, the multicast group is joined for these senders only (source-specific multicast).</li>
+        <li><code>multisource=1</code>: pass every sender's packets through, mixed. By default the input locks on to one sender and drops packets from any other until that sender has been silent for 1 s.</li>
+      </ul></td></tr>
+    <tr><td><code>rtp://</code></td><td><code>rtp://&lt;address&gt;:&lt;port&gt;</code>. A transport stream in RTP. Takes the <code>udp://</code> options above, plus:
+      <ul>
+        <li><code>buffer=&lt;ms&gt;</code>: how long packets are held to put them back in order, 0 to 1000 ms. Default 50; 0 turns reordering off.</li>
+        <li><code>codec=g711</code>: the stream is G.711 telephone audio (PCMU or PCMA), not a transport stream. It goes out as AAC audio in a transport stream, with silence whenever none is arriving. <code>buffer</code> is then 20 to 400 ms, default 60.</li>
+      </ul></td></tr>
+    <tr><td><code>srt://</code></td><td><code>srt://&lt;host&gt;:&lt;port&gt;?mode=caller|listener</code>. In listener mode <code>&lt;host&gt;</code> is the local IPv4 address to listen on (<code>0.0.0.0</code> for any), and one caller is accepted at a time. In caller mode it is the remote host. Options:
+      <ul>
+        <li><code>mode</code> (required): <code>caller</code> or <code>listener</code>. Without it the input does not open.</li>
+        <li><code>latency=&lt;ms&gt;</code>: SRT latency.</li>
+        <li><code>passphrase=&lt;text&gt;</code>: encryption passphrase, 10 to 80 characters; any other length fails the open. Letters, digits, <code>-</code>, <code>.</code> and <code>_</code> are safe in a URI.</li>
+        <li><code>pbkeylen=0|16|24|32</code>: key length; any other value fails the open.</li>
+        <li><code>streamid=&lt;text&gt;</code>: SRT stream ID. A caller sends it. A listener refuses callers that present a different one.</li>
+        <li><code>rcvbuf=&lt;bytes&gt;</code>, <code>fc=&lt;packets&gt;</code>: receive buffer and flow-control window.</li>
+        <li><code>bond=&lt;host&gt;:&lt;port&gt;</code>: SRT bonding. Rumo calls both this address and the URI's own, and <code>mode</code> is not used. <code>bondtype=backup</code> uses the second only when the first fails; by default both carry the stream.</li>
+      </ul></td></tr>
+    <tr><td><code>sip://</code></td><td><code>sip://&lt;address&gt;:&lt;port&gt;</code>. Answers a SIP telephone call on this UDP port and takes its G.711 audio, one call at a time. A second caller gets a busy reply. The audio goes out as AAC in a transport stream, with silence between calls. Options:
+      <ul>
+        <li><code>rtpport=&lt;port&gt;</code>: the port the audio arrives on. Default: the SIP port plus 2. Both ports must be reachable.</li>
+        <li><code>addr=&lt;ip&gt;</code>: the address callers are told to send audio to. Set it to the server's address, unless Rumo runs on the server's own network.</li>
+        <li><code>sources=&lt;ip&gt;[,&lt;ip&gt;...]</code>: who may call. Without it, anyone who can reach the port may. List the audio's sender too when it is not the caller.</li>
+        <li><code>buffer=&lt;ms&gt;</code>: 20 to 400, default 60. <code>timeout=&lt;s&gt;</code>: hang up on a caller not heard from for this long, 5 to 3600, default 60.</li>
+      </ul></td></tr>
+    <tr><td><code>rtsp://</code></td><td>Any RTSP URL. Option <code>transport=tcp|udp</code> (default <code>tcp</code>); it is removed from the URL before the request goes to the server. The audio and video are repackaged as a single-program transport stream.</td></tr>
+    <tr><td><code>http://</code>, <code>https://</code> (HLS)</td><td>A URL whose path ends in <code>.m3u8</code>. By default Rumo relays the origin's own transport stream, with its programs and SCTE-35. A playlist with fMP4/CMAF segments, AES-128 encryption or its audio only in separate renditions goes to a second reader, which repackages the audio and video as a single-program transport stream, without SCTE-35. <code>hlsinput=2</code> always uses the second reader. <code>hlsinput=1</code> never does: fMP4 and encrypted streams then fail to open, and separate audio is left out. DRM-protected streams cannot be received. <code>hlsinput</code> is removed before the request, and other query parameters are sent to the origin.</td></tr>
+    <tr><td><code>http://</code>, <code>https://</code> (DASH)</td><td>A URL whose path ends in <code>.mpd</code>. Repackaged as a single-program transport stream.</td></tr>
+    <tr><td><code>file://</code></td><td><code>file:///&lt;name&gt;</code>: plays back a packet capture uploaded with <a href="#media-name"><code>PUT /api/media/&lt;name&gt;</code></a>, looping at the end. Plays the first UDP flow in the file, at the capture's own timing. A capture of an SRT stream cannot be played.</td></tr>
+  </table>
+  <p>A URI that cannot be parsed fails the request. Any other scheme is accepted by the API but fails at open: the input's <code>state</code> is <code>error</code>.</p>
+</section>
+
+<section class="ep" id="input">
+  <h3><code>/api/input</code></h3>
+  <p>List every input, or add one.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: admin</span>
+    <p>Returns <code>{"uris":[...]}</code>, one input object per index (see <a href="#input-n"><code>GET /api/input/&lt;n&gt;</code></a> for the object).</p>
+    <pre><code>{"uris":[{"desc":"Studio A","enable":true,"idx":0,"uri":"udp://0.0.0.0:8002", ...},
+         {"desc":"Backup","enable":true,"idx":1,"uri":"srt://0.0.0.0:8003?latency=200&amp;mode=listener&amp;passphrase=********", ...}]}</code></pre>
+  </div>
+  <div class="m"><span class="verb post">POST</span> <span class="role">Role: admin</span>
+    <p>Adds an input at the end of the list. No body: the new input is disabled and has no source until it is set with <code>PUT /api/input/&lt;n&gt;</code>.</p>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success","idx":2}</code> with the new input's index; <code>406</code> <code>"Licensed input count reached"</code> when the license allows no more; <code>406</code> <code>"Max count reached"</code> at 8 inputs.</p>
+  </div>
+</section>
+
+<section class="ep" id="input-n">
+  <h3><code>/api/input/&lt;n&gt;</code></h3>
+  <p>Read, change or remove one input.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: admin</span>
+    <p>Returns the input object.</p>
+    <pre><code>{"audioPairs":[1,1,1,1,1,1,1,1],"bufferMs":0,"decodeMode":"full","decodeThreadCount":-1,
+ "desc":"Studio A","enable":true,"enableVideo":true,"etr101290Enabled":-1,"idx":0,
+ "ignorePmtVersionChange":false,"jxsProxyMode":-1,"procIdx":-1,"programId":-1,
+ "restartIntervalMin":0,"restartTime":"",
+ "scrambling":{"emitDescrambled":false,"keySet":false,"mode":"none"},
+ "uri":"udp://0.0.0.0:8002",
+ "uriHistory":["udp://239.1.1.1:5000","srt://10.0.0.5:9001?mode=listener&amp;passphrase=********"]}</code></pre>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>idx</code></td><td>int</td><td>Read only. The input's index.</td></tr>
+      <tr><td><code>uri</code></td><td>string</td><td>Source URI; see <a href="#input-uris">Input URIs</a>. <code>off://</code> is an input that has not been given a source.</td></tr>
+      <tr><td><code>uriHistory</code></td><td>array of string</td><td>Read only. The URIs this input used before its current <code>uri</code>, newest first, at most 10, without repeats and never the current one or <code>off://</code>; empty for an input whose URI has never changed. Kept on the unit (it survives restarts and is the same for every browser) and updated whenever the URI changes. Ignored in a PUT body, so a GET reply can be sent back as is. Secrets read <code>********</code>, as in <code>uri</code>; an entry sent back unchanged as <code>uri</code> gets its own secret back. Changing only the passphrase or stream key adds no entry.</td></tr>
+      <tr><td><code>enable</code></td><td>bool</td><td>false keeps the input configured but does not open the source.</td></tr>
+      <tr><td><code>desc</code></td><td>string</td><td>Display name.</td></tr>
+      <tr><td><code>bufferMs</code></td><td>int</td><td>Dejitter buffer, 0..10000 ms, default 0 (unbuffered). Content is held this long and released at its own timing, so a delivery stall shorter than this does not reach the decoder or any output. Adds the same latency.</td></tr>
+      <tr><td><code>scrambling</code></td><td>object</td><td>BISS descrambling; see the table below.</td></tr>
+      <tr><td><code>restartTime</code></td><td>string</td><td>Reopen this input once a day at <code>"HH:MM"</code>, 24-hour, in the time zone <a href="#system-timezone"><code>/api/system/timezone</code></a> reports (normally UTC). <code>""</code> (default) for none.</td></tr>
+      <tr><td><code>restartIntervalMin</code></td><td>int</td><td>Reopen this input every N minutes, 1..10080, counted from its last restart. 0 (default) for none.</td></tr>
+      <tr><td><code>etr101290Enabled</code></td><td>int</td><td>TR 101 290 analysis for this input: -1 follow the global switch (default), 0 off, 1 on.</td></tr>
+    </table>
+    <p>The remaining fields affect only the thumbnail, meters and alarms. They never change what an output sends.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>programId</code></td><td>int</td><td>The program number to decode from a multi-program stream, 1..65535. Default -1: the lowest one. To choose the programs an output carries, use the output's <code>services</code>.</td></tr>
+      <tr><td><code>decodeMode</code></td><td>string</td><td><code>"full"</code> (default), or <code>"keyframe"</code> to decode key frames only, which uses far less CPU. The thumbnail then updates once per key frame.</td></tr>
+      <tr><td><code>enableVideo</code></td><td>bool</td><td>Default true. false decodes audio only.</td></tr>
+      <tr><td><code>audioPairs</code></td><td>int[8]</td><td>Default all 1. Entry <code>i</code> is non-zero to decode and meter the <code>i</code>-th audio stream of the program, 0 to skip it. Also gates that stream's audio alarm.</td></tr>
+      <tr><td><code>decodeThreadCount</code></td><td>int</td><td>Video decode threads, 1..16. Default -1 (automatic).</td></tr>
+      <tr><td><code>jxsProxyMode</code></td><td>int</td><td>JPEG XS sources only: decode at reduced size. -1 automatic (default), 0 full, 1 half, 2 quarter.</td></tr>
+      <tr><td><code>ignorePmtVersionChange</code></td><td>bool</td><td>Default false. true stops a PMT version change from restarting the decoder.</td></tr>
+      <tr><td><code>procIdx</code></td><td>int</td><td>Pin this input's work to one CPU core, counted from 0 among the cores Rumo may use. Default -1 (no pinning).</td></tr>
+    </table>
+    <p id="scrambling">The <code>scrambling</code> object, on inputs (descrambling) and outputs (scrambling):</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>mode</code></td><td>string</td><td><code>"none"</code> (default), <code>"biss1"</code> or <code>"biss1e"</code>.</td></tr>
+      <tr><td><code>sessionWord</code></td><td>string</td><td>Write only. 12 hex characters, for <code>biss1</code>.</td></tr>
+      <tr><td><code>encryptedWord</code>, <code>injectedId</code></td><td>string</td><td>Write only. 16 and 14 hex characters, for <code>biss1e</code>.</td></tr>
+      <tr><td><code>keySet</code></td><td>bool</td><td>Read only. A usable key is stored for the selected mode.</td></tr>
+      <tr><td><code>emitDescrambled</code></td><td>bool</td><td>Inputs only. Default false: the key is used for the thumbnail, meters and analysis, and outputs relay the stream still encrypted. true: outputs get the stream in the clear.</td></tr>
+    </table>
+  </div>
+  <div class="m"><span class="verb put">PUT</span> <span class="role">Role: admin</span>
+    <p>Partial update: only the fields present are changed. Within <code>scrambling</code> too, absent fields keep their values, so changing the mode does not lose the key.</p>
+    <p>Changing <code>uri</code>, <code>enable</code>, <code>scrambling</code> or <code>bufferMs</code> reopens the input, which interrupts the outputs sending it. The other fields apply without reopening it. A body that contains <code>uri</code> but changes nothing also reopens the input.</p>
+    <p>Every field is checked before anything is written, so a <code>400</code> leaves the input exactly as it was.</p>
+    <pre><code>{"uri":"srt://203.0.113.5:9000?mode=caller&amp;latency=200","enable":true,"desc":"Studio A","bufferMs":500}</code></pre>
+    <pre><code>{"scrambling":{"mode":"biss1","sessionWord":"123456789ABC"}}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>400</code> naming the bad field, for example <code>"Invalid uri"</code>, <code>"Invalid scrambling"</code>, <code>"Invalid bufferMs (expected integer 0..10000)"</code> or <code>"Invalid restartTime (expected \"HH:MM\" or \"\")"</code>; <code>404</code> <code>"Failed"</code> when the body is not a JSON object or there is no input <code>&lt;n&gt;</code>.</p>
+    <p class="note">A <code>200</code> means the settings were accepted, not that the source opened. Check the input's <code>state</code> and <code>errorReason</code> in <a href="#api-stats"><code>/api/stats</code></a>.</p>
+  </div>
+  <div class="m"><span class="verb delete">DELETE</span> <span class="role">Role: admin</span>
+    <p>Removes the last input in the list. Only the last one can be removed, and never below two inputs. To stop any other input, set its <code>enable</code> to false.</p>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>409</code> <code>"Input still selected by an output"</code>; <code>400</code> <code>"Failed"</code> for any other input.</p>
+  </div>
+  <p><code>GET</code> answers <code>{}</code> for an index with no input. An index that is not a number gets <code>400</code>, and any other method <code>405</code>.</p>
+</section>
+
+<section class="ep" id="input-restart-n">
+  <h3><code>/api/input/restart/&lt;n&gt;</code></h3>
+  <p>Restart one input: closes the source and its decoder and opens them again with the current settings. This is the same action a scheduled restart (<code>restartTime</code>, <code>restartIntervalMin</code>) performs, and it resets the interval timer.</p>
+  <div class="m"><span class="verb post">POST</span> <span class="role">Role: operator</span>
+    <p>No body.</p>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Restarting input"}</code>; <code>404</code> <code>"Input not found"</code>; <code>400</code> <code>"Invalid index"</code> when <code>&lt;n&gt;</code> is not a number. Other methods: <code>405</code>.</p>
+  </div>
+</section>
+
+<section class="ep" id="input-name-n">
+  <h3><code>/api/input/name/&lt;n&gt;</code></h3>
+  <p>Set an input's name (<code>desc</code>) alone.</p>
+  <div class="m"><span class="verb put">PUT</span> <span class="role">Role: admin (every method)</span>
+    <pre><code>{"desc":"Studio A"}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>404</code> <code>"Failed"</code> when the body is not JSON or has no <code>desc</code>. An index with no input changes nothing and still answers <code>200</code>.</p>
+  </div>
+</section>
+
+<section class="ep" id="input-audioPairs-n">
+  <h3><code>/api/input/audioPairs/&lt;n&gt;</code></h3>
+  <p>Which of the program's audio streams the input decodes and meters, without touching the rest of the input. Entry <code>i</code> refers to the <code>i</code>-th audio stream found in the decoded program.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <pre><code>{"audioPairs":[1,1,1,1,1,1,1,1]}</code></pre>
+  </div>
+  <div class="m"><span class="verb put">PUT</span> <span class="role">Role: admin</span>
+    <p>Replaces the whole array: up to 8 entries, non-zero on, 0 off; missing or non-integer entries become 0, extra entries are ignored. Applied without reopening the input. A body without <code>audioPairs</code> changes nothing and still answers <code>200</code>.</p>
+    <pre><code>{"audioPairs":[1,0,1,0,0,0,0,0]}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>400</code> <code>"Invalid JSON"</code>, or a message naming the field.</p>
+  </div>
+  <p><code>GET</code> and <code>PUT</code> answer <code>404</code> <code>"Input not found"</code> for an index with no input. Other methods: <code>405</code>.</p>
+</section>
+
+<section class="ep" id="input-audioAlarm-n">
+  <h3><code>/api/input/audioAlarm/&lt;n&gt;</code></h3>
+  <p>Per-input and per-pair overrides for the audio level (silence) alarm. Settings resolve pair, then input, then global, and the most specific one that is not "inherit" wins. The global values are set with <a href="#input-audioAlarm"><code>/api/input/audioAlarm</code></a>. A pair is only evaluated when its <code>audioPairs</code> entry is on, the stream has that audio, and the input is enabled; alarm state is reported per input in <code>/api/stats</code> under <code>audioAlarm</code>.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <p>Returns the input-level override and the 8 per-pair overrides. A fresh input inherits everything.</p>
+    <pre><code>{"enabled":-1,"thresholdDbfs":1,"durationMs":-1,
+ "pairs":[{"enabled":-1,"thresholdDbfs":1,"durationMs":-1},
+          {"enabled":0,"thresholdDbfs":1,"durationMs":-1},
+          ...]}</code></pre>
+    <p>Responses: <code>200</code>; <code>404</code> <code>"Failed"</code> for an index with no input.</p>
+  </div>
+  <div class="m"><span class="verb put">PUT</span> <span class="verb post">POST</span> <span class="role">Role: admin</span>
+    <p>Partial update. Any subset of the fields below at the top level (the input's override), plus <code>pairs</code>. <code>pairs</code> merges by position: entry <code>i</code> updates pair <code>i</code>; a <code>null</code> entry leaves that pair unchanged; within an entry, absent fields are left unchanged.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>enabled</code></td><td>int</td><td>-1 inherit, 0 off, 1 on.</td></tr>
+      <tr><td><code>thresholdDbfs</code></td><td>int</td><td>-100..0 dBFS, or <code>1</code> to inherit (1 is used because -1 dBFS is a real threshold).</td></tr>
+      <tr><td><code>durationMs</code></td><td>int</td><td>100..3600000 ms the level must stay below the threshold, or -1 to inherit.</td></tr>
+      <tr><td><code>pairs</code></td><td>array</td><td>Up to 8 objects of the three fields above, or <code>null</code>.</td></tr>
+    </table>
+    <p>To keep a pair metered but stop it from alarming, set that pair's <code>enabled</code> to 0 and leave <code>audioPairs</code> alone. For example, disabling the alarm on the second pair only:</p>
+    <pre><code>{"pairs":[null,{"enabled":0}]}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>400</code> <code>"Invalid"</code> when the body is not a JSON object, a value is out of range, or there is no input <code>&lt;n&gt;</code>. A <code>400</code> changes nothing.</p>
+  </div>
+</section>
+
+<h2 id="input-media">Media files (pcap playback)</h2>
+<p>Packet captures stored on the server for <code>file:///&lt;name&gt;</code> inputs. A file name is 1 to 128 characters of letters, digits, <code>.</code>, <code>_</code> and <code>-</code>, does not start with <code>.</code>, and ends in <code>.pcap</code>, <code>.pcapng</code> or <code>.cap</code>. Files are kept when Rumo is upgraded.</p>
+
+<section class="ep" id="media">
+  <h3><code>/api/media</code></h3>
+  <p>List the playable files.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <p>Each file's name, the URI to put in an input, its size in bytes and its modification time (Unix seconds), plus the free disk space in bytes. <code>freeBytes</code> is absent until the first upload.</p>
+    <pre><code>{"status":true,
+ "files":[{"name":"feed1.pcap","uri":"file:///feed1.pcap","bytes":153092114,"modified":1795432100}],
+ "freeBytes":48213409792}</code></pre>
+  </div>
+</section>
+
+<section class="ep" id="media-name">
+  <h3><code>/api/media/&lt;name&gt;</code></h3>
+  <p>Upload or delete one file.</p>
+  <div class="m"><span class="verb put">PUT</span> <span class="role">Role: admin</span>
+    <p>The request body is the raw file (not multipart). <code>Content-Length</code> is required; chunked transfer encoding is refused. The file appears only once all of it has arrived, so an aborted upload leaves nothing behind. Uploading an existing name replaces it. At least 1 GB must remain free after the upload.</p>
+    <pre><code>curl -u admin1:PASSWORD -T feed1.pcap http://192.168.1.50:8000/api/media/feed1.pcap</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"name":"feed1.pcap","uri":"file:///feed1.pcap","bytes":153092114}</code>; <code>400</code> for a bad name or file type; <code>411</code> <code>"Content-Length required"</code>; <code>507</code> not enough free space; <code>500</code> when the file cannot be written.</p>
+  </div>
+  <div class="m"><span class="verb delete">DELETE</span> <span class="role">Role: admin</span>
+    <p>Removes the file. Change or disable an input that is playing it first.</p>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"deleted"}</code>; <code>400</code> bad name; <code>404</code> <code>"no such file"</code>.</p>
+  </div>
+  <p>Any other method, including GET, answers <code>405</code>: media files cannot be downloaded.</p>
+</section>
+
+<h2 id="input-pcap">Packet recording</h2>
+<p>Record the packets one input receives to a <code>.pcap</code> file for analysis. Only UDP, RTP and SRT inputs can be recorded, and bonded SRT inputs cannot. A recording is an action, not a setting: restarting or upgrading Rumo ends it and removes its file. Starting a new recording on an input deletes that input's previous file, so download it first, or have it uploaded to S3.</p>
+
+<section class="ep" id="pcap">
+  <h3><code>/api/pcap</code></h3>
+  <p>Every input that has recorded since Rumo started.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <p>Returns <code>{"recordings":[...]}</code>, each entry the status object described under <a href="#pcap-n"><code>/api/pcap/&lt;n&gt;</code></a>.</p>
+  </div>
+</section>
+
+<section class="ep" id="pcap-n">
+  <h3><code>/api/pcap/&lt;n&gt;</code></h3>
+  <p>Start, stop and watch one input's recording.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <p>The input's recording status. An input that has never recorded returns <code>{"input":&lt;n&gt;,"state":"idle"}</code>.</p>
+    <pre><code>{"input":0,"state":"done","file":"/tmp/captures/rumo_input-0_20261204-161240_60s.pcap",
+ "durationSec":60,"maxMB":0,"bytes":41029318,"packets":31210,
+ "startedMs":1796400760739,"stoppedMs":1796400820765,"elapsedSec":60.026,
+ "stopReason":"duration","error":"",
+ "s3":{"state":"off","bucket":"","key":"","url":"","attempts":0,"error":""}, ...}</code></pre>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>state</code></td><td>string</td><td><code>idle</code>, <code>recording</code>, <code>done</code> or <code>failed</code>.</td></tr>
+      <tr><td><code>stopReason</code></td><td>string</td><td><code>duration</code>, <code>size</code>, <code>stopped</code>, <code>disk</code> or <code>error</code>; empty while recording. <code>error</code> has the details of a failure.</td></tr>
+      <tr><td><code>bytes</code>, <code>packets</code></td><td>int</td><td>File size and packets written so far.</td></tr>
+      <tr><td><code>startedMs</code>, <code>stoppedMs</code>, <code>elapsedSec</code></td><td>int, int, number</td><td>Start and stop time in Unix milliseconds (<code>stoppedMs</code> 0 while recording), and seconds elapsed.</td></tr>
+      <tr><td><code>s3.state</code></td><td>string</td><td>Upload of the finished file: <code>off</code>, <code>queued</code>, <code>uploading</code>, <code>done</code> or <code>failed</code>. The file can still be downloaded either way.</td></tr>
+    </table>
+  </div>
+  <div class="m"><span class="verb put">PUT</span> <span class="verb post">POST</span> <span class="role">Role: admin</span>
+    <p><code>{"enable":true,...}</code> starts a recording; <code>{"enable":false}</code> stops one (stopping an input that is not recording is not an error). The recording stops at whichever comes first of <code>durationSec</code>, <code>maxMB</code>, a stop request, or the disk dropping below 512 MB free.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>enable</code></td><td>bool</td><td>Required.</td></tr>
+      <tr><td><code>durationSec</code></td><td>int</td><td>0..86400; 0 means no time limit.</td></tr>
+      <tr><td><code>maxMB</code></td><td>int</td><td>0..2048; 0 means no size limit. At least one of <code>durationSec</code> and <code>maxMB</code> must be non-zero.</td></tr>
+      <tr><td><code>s3</code></td><td>bool</td><td>Upload the finished file to the destination set with <a href="#s3"><code>/api/s3</code></a>. Omitted: follows that destination's own <code>enable</code>.</td></tr>
+    </table>
+    <pre><code>{"enable":true,"durationSec":60,"maxMB":500}</code></pre>
+    <p>Responses: <code>200</code> with the status object; <code>400</code> for a bad body or field; <code>404</code> <code>"no such input"</code>; <code>409</code> when the input is already recording, is not one that can be recorded, or S3 upload was asked for with no bucket, region or key pair set; <code>507</code> when under 512 MB is free; <code>503</code> when the server does not allow packet capture.</p>
+  </div>
+</section>
+
+<section class="ep" id="pcap-n-file">
+  <h3><code>/api/pcap/&lt;n&gt;/file</code></h3>
+  <p>Download an input's latest recording.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <p>Serves the file as <code>application/vnd.tcpdump.pcap</code> with its file name in <code>Content-Disposition</code>.</p>
+    <pre><code>curl -u admin1:PASSWORD -OJ http://192.168.1.50:8000/api/pcap/0/file</code></pre>
+    <p>Responses: <code>200</code> with the file; <code>404</code> <code>"no such input"</code> or <code>"input 0 has no recording"</code>; <code>409</code> while it is still recording. Other methods: <code>405</code>.</p>
+  </div>
+</section>
+
+<section class="ep" id="s3">
+  <h3><code>/api/s3</code></h3>
+  <p>The Amazon S3 destination recordings are uploaded to, as <code>&lt;prefix&gt;/&lt;YYYYmmdd&gt;/&lt;file&gt;</code>. The key pair is set separately through <a href="#s3creds"><code>/api/s3creds</code></a>.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <p>The settings, plus <code>credentialsPresent</code>: whether a key pair is stored.</p>
+    <pre><code>{"enable":true,"bucket":"acme-captures","region":"us-east-1","prefix":"rumo","credentialsPresent":true}</code></pre>
+  </div>
+  <div class="m"><span class="verb put">PUT</span> <span class="verb post">POST</span> <span class="role">Role: admin</span>
+    <p>Partial update.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>enable</code></td><td>boolean</td><td>Upload recordings that do not say otherwise. Default false.</td></tr>
+      <tr><td><code>bucket</code></td><td>string</td><td>Must not contain "/" or a space.</td></tr>
+      <tr><td><code>region</code></td><td>string</td><td>Lower-case letters, digits and "-" only.</td></tr>
+      <tr><td><code>prefix</code></td><td>string</td><td>Object key prefix; no leading "/", no "..". Default <code>"rumo"</code>.</td></tr>
+    </table>
+    <pre><code>{"enable":true,"bucket":"acme-captures","region":"us-east-1"}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>400</code> with the field and the rule it broke.</p>
+  </div>
+</section>
+
+<section class="ep" id="s3creds">
+  <h3><code>/api/s3creds</code></h3>
+  <p>The S3 key pair. It can be written but is never returned.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: admin</span>
+    <pre><code>{"present":true}</code></pre>
+  </div>
+  <div class="m"><span class="verb put">PUT</span> <span class="verb post">POST</span> <span class="role">Role: admin</span>
+    <p>Stores the key pair, replacing any already there. Refused unless the request arrives over HTTPS, so <a href="#web-https">turn HTTPS on</a> first.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>accessKeyId</code></td><td>string</td><td>Required. 1-256 printable ASCII characters, no spaces.</td></tr>
+      <tr><td><code>secretAccessKey</code></td><td>string</td><td>Required. Same rule.</td></tr>
+    </table>
+    <pre><code>{"accessKeyId":"AKIAIOSFODNN7EXAMPLE","secretAccessKey":"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>400</code> when a field is missing or not acceptable; <code>403</code> <code>"Credentials must be sent via localhost or TLS"</code> over plain HTTP.</p>
+  </div>
+</section>
+
+<h2 id="outputs">Outputs</h2>
+<p>Each output sends one input's transport stream to one destination. It has a primary input and, optionally, a backup it switches to by itself when the primary stops delivering for about 3 seconds. Outputs are independent of each other: each makes its own choice of input, and a problem with one does not affect the rest. They are addressed by their index <code>&lt;n&gt;</code>, which does not change when another output is deleted. Every successful change is saved, except a manual source switch.</p>
+<p>The <code>/api/dest</code> and <code>/api/dest/&lt;n&gt;</code> paths are admin only, reads included. Viewers and operators get each output's state from <a href="#api-outstats"><code>/api/outstats</code></a>.</p>
+
+<section id="output-uris">
+  <h3>Output URIs</h3>
+  <p>The <code>uri</code> field selects the output type by its scheme.</p>
+  <table class="fields"><tr><th>Scheme</th><th>Form and options</th></tr>
+    <tr><td><code>srt://</code></td><td><code>srt://&lt;host&gt;:&lt;port&gt;?mode=caller|listener</code>. In caller mode Rumo connects to <code>&lt;host&gt;</code>. In listener mode <code>&lt;host&gt;</code> is the local IPv4 address to listen on (<code>0.0.0.0</code> for any), and any number of receivers can connect. Options:
+      <ul>
+        <li><code>mode</code> (required): <code>caller</code> or <code>listener</code>.</li>
+        <li><code>latency=&lt;ms&gt;</code>, <code>passphrase=&lt;text&gt;</code> (10 to 80 characters), <code>pbkeylen=0|16|24|32</code>: as for an SRT input.</li>
+        <li><code>streamid=&lt;text&gt;</code>: a caller sends it; a listener accepts only receivers that present it.</li>
+        <li><code>sndbuf=&lt;bytes&gt;</code>, <code>fc=&lt;packets&gt;</code>: send buffer and flow-control window.</li>
+      </ul></td></tr>
+    <tr><td><code>udp://</code></td><td><code>udp://&lt;host&gt;:&lt;port&gt;</code>, unicast or multicast. Options for multicast: <code>localaddr=&lt;ip&gt;</code>, the local interface address to send from, and <code>ttl=&lt;n&gt;</code>.</td></tr>
+    <tr><td><code>rtp://</code></td><td><code>rtp://&lt;host&gt;:&lt;port&gt;</code>. As <code>udp://</code>, with RTP headers.</td></tr>
+    <tr><td><code>hls://</code></td><td><code>hls://&lt;name&gt;</code>. Rumo makes an HLS stream and serves it itself, at <a href="#hls-name-file"><code>/hls/&lt;name&gt;/index.m3u8</code></a> on its web port. <code>&lt;name&gt;</code> is 1 to 64 letters, digits, <code>-</code> and <code>_</code>, and no two outputs can share one. Options:
+      <ul>
+        <li><code>segment_time=&lt;s&gt;</code>: segment length, 1 to 30 seconds, default 2. Segments are cut at key frames, so they can be longer.</li>
+        <li><code>segment_count=&lt;n&gt;</code>: segments in the playlist, 2 to 30, default 5.</li>
+      </ul></td></tr>
+    <tr><td><code>rtmp://</code>, <code>rtmps://</code></td><td><code>rtmp://&lt;host&gt;[:&lt;port&gt;]/&lt;app&gt;/&lt;stream key&gt;</code>, or <code>rtmps://</code> for TLS. Rumo publishes the source to an RTMP server such as YouTube Live (<code>rtmps://a.rtmps.youtube.com:443/live2/&lt;stream key&gt;</code>). It is repackaged, not re-encoded, so the source's video must be H.264 or HEVC (HEVC goes as Enhanced RTMP, which the server must support; YouTube does), and its audio AAC or MP3; other audio is left out and the video sent alone. One program is sent, its video with its own audio: select one service, or the first program with H.264 or HEVC video is taken. The URI needs an app and a stream key. The stream key is a secret: it reads <code>********</code> wherever the URI is shown, and sending that back unchanged keeps the stored key. Default ports are 1935 and 443. An <code>rtmps://</code> connection checks the server's certificate against the system's trusted authorities and its name against the host. Add <code>?verify=0</code> to the URI to skip that check, for a private server with a self-signed certificate. A failed connection is retried after 1 s, doubling to at most 30 s while it keeps failing. The options below have no use on an RTMP output: neither SCTE-35 nor null padding is carried over RTMP.</td></tr>
+  </table>
+  <p>These options apply to <code>srt://</code>, <code>udp://</code> and <code>rtp://</code>, and <code>scte35</code> to <code>hls://</code> as well:</p>
+  <table class="fields"><tr><th>Option</th><th>Values</th><th>Description</th></tr>
+    <tr><td><code>muxrate</code></td><td>100k to 400M</td><td>Send at this constant bit rate, padded with null packets, for example <code>muxrate=12M</code>. In bits per second, or with a <code>k</code> or <code>M</code> suffix. Set it comfortably above the source's total rate. Without it the output follows the source's own rate. After changing it, have the receiver acquire the stream again.</td></tr>
+    <tr><td><code>cbrbuffer</code></td><td>20 to 5000 ms</td><td>With <code>muxrate</code>: how long content is held to smooth it. Default 200.</td></tr>
+    <tr><td><code>pcrPeriodMs</code></td><td><code>auto</code>, or 10 to 40 ms</td><td>With <code>muxrate</code>: how often a PCR is sent. Default <code>auto</code>, which follows the video frame rate.</td></tr>
+    <tr><td><code>scte35</code></td><td><code>0</code></td><td>Remove SCTE-35 from this output. By default it passes through.</td></tr>
+    <tr><td><code>ts</code></td><td><code>auto</code>, <code>0</code>, <code>1</code></td><td>Whether the output carries MPEG-TS. Default <code>auto</code>: once the stream shows it is TS, it is sent 7 packets to a datagram; anything else, such as TMoIP telemetry, goes out a message at a time, exactly as it came in. <code>0</code> always sends each message as it came: use it for a telemetry or other non-TS stream. <code>1</code> always packs 7 TS packets to a datagram. Not used with <code>muxrate</code>.</td></tr>
+  </table>
+</section>
+
+<section class="ep" id="dest">
+  <h3><code>/api/dest</code></h3>
+  <p>List every output, or add one.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: admin</span>
+    <p>Returns an array of output objects (see <a href="#dest-n"><code>GET /api/dest/&lt;n&gt;</code></a>). Use each one's <code>idx</code>, not its position in the array: after a delete the two differ.</p>
+    <pre><code>[{"backupInput":1,"desc":"To station","enable":true,"idx":0,"primaryInput":0, ... ,"uri":"srt://0.0.0.0:8010?latency=200&amp;mode=listener"},
+ {"backupInput":-1,"desc":"Web","enable":true,"idx":1,"primaryInput":0, ... ,"uri":"hls://studio-a?segment_count=5&amp;segment_time=2"}]</code></pre>
+  </div>
+  <div class="m"><span class="verb post">POST</span> <span class="role">Role: admin</span>
+    <p>Adds an output. <code>uri</code> is required. The other fields take the defaults in the table below.</p>
+    <pre><code>{"uri":"srt://203.0.113.20:9100?mode=caller&amp;latency=200","desc":"To station","enable":true,"primaryInput":0,"backupInput":1}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success","idx":3}</code> with the new output's index; <code>406</code> <code>"Max count reached"</code> at 256 outputs; <code>500</code> <code>"Error"</code> when the body is not JSON, <code>uri</code> is missing or cannot be used, an HLS name is already taken, an input does not exist, or another field is not acceptable.</p>
+    <p class="note">An output is added disabled unless the body has <code>"enable":true</code>.</p>
+  </div>
+</section>
+
+<section class="ep" id="dest-n">
+  <h3><code>/api/dest/&lt;n&gt;</code></h3>
+  <p>Read, change or delete one output.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: admin</span>
+    <p>Returns the output object.</p>
+    <pre><code>{"backupInput":1,"desc":"To station","enable":true,"idx":0,"primaryInput":0,"revertToPrimary":false,
+ "scrambling":{"emitDescrambled":false,"keySet":false,"mode":"none"},
+ "serviceName":"","serviceProvider":"","services":"all",
+ "uri":"srt://0.0.0.0:8010?latency=200&amp;mode=listener"}</code></pre>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>idx</code></td><td>int</td><td>Read only. The output's index.</td></tr>
+      <tr><td><code>uri</code></td><td>string</td><td>Destination; see <a href="#output-uris">Output URIs</a>.</td></tr>
+      <tr><td><code>enable</code></td><td>bool</td><td>Default false.</td></tr>
+      <tr><td><code>desc</code></td><td>string</td><td>Display name.</td></tr>
+      <tr><td><code>primaryInput</code></td><td>int</td><td>Index of the input to send. Default 0.</td></tr>
+      <tr><td><code>backupInput</code></td><td>int</td><td>Index of the input to switch to when the primary stops delivering. Default -1 (none).</td></tr>
+      <tr><td><code>revertToPrimary</code></td><td>bool</td><td>Default false: after a switch the output stays on the backup until that fails or an operator switches it back. true: it returns once the primary has been good for 5 seconds.</td></tr>
+      <tr><td><code>services</code></td><td>string or int[]</td><td><code>"all"</code> (default) sends the whole transport stream. A list of 1 to 64 program numbers, for example <code>[1,3]</code>, sends only those programs. An HLS output can carry one program from a list.</td></tr>
+      <tr><td><code>serviceName</code>, <code>serviceProvider</code></td><td>string</td><td>Service name and provider to put in the stream (SDT), at most 64 bytes each. Empty (default) keeps the source's.</td></tr>
+      <tr><td><code>scrambling</code></td><td>object</td><td>BISS scrambling of this output; the fields are <a href="#scrambling">as for an input</a>. When the input is encrypted too and has its key set, the output is re-encrypted with its own key. An output whose key is not usable sends nothing.</td></tr>
+    </table>
+  </div>
+  <div class="m"><span class="verb put">PUT</span> <span class="role">Role: admin</span>
+    <p><code>uri</code> is required, and <code>enable</code> should always be sent. Other fields left out keep their values.</p>
+    <p>Changes to <code>primaryInput</code>, <code>backupInput</code>, <code>revertToPrimary</code>, <code>services</code>, <code>serviceName</code> and <code>serviceProvider</code> alone apply without closing the output, so a connected receiver stays connected. Any other change closes it and opens it again.</p>
+    <pre><code>{"uri":"srt://0.0.0.0:8010?latency=200&amp;mode=listener","enable":true,"primaryInput":1,"backupInput":0}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>404</code> <code>"Failed"</code> when there is no output <code>&lt;n&gt;</code>, <code>uri</code> is missing, or a field is not acceptable. Nothing is changed then.</p>
+    <p class="note">A <code>PUT</code> without <code>enable</code> disables the output. The simplest way to change one field is to <code>GET</code> the object, change it and send it all back.</p>
+    <p class="note">Swapping the primary and backup does not move an output whose current input is still delivering. To move it now, use <a href="#dest-n-source"><code>/api/dest/&lt;n&gt;/source</code></a>.</p>
+  </div>
+  <div class="m"><span class="verb delete">DELETE</span> <span class="role">Role: admin</span>
+    <p>Stops and removes the output. The others keep their indexes.</p>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>404</code> <code>"Failed"</code> when there is no output <code>&lt;n&gt;</code>.</p>
+  </div>
+  <p>An index that is not a number gets <code>400</code>, and any other method <code>405</code>.</p>
+</section>
+
+<section class="ep" id="dest-name-n">
+  <h3><code>/api/dest/name/&lt;n&gt;</code></h3>
+  <p>Set an output's name (<code>desc</code>) alone, without interrupting it.</p>
+  <div class="m"><span class="verb put">PUT</span> <span class="role">Role: admin (every method)</span>
+    <pre><code>{"desc":"To station"}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>404</code> <code>"Failed"</code> when the body is not JSON or has no <code>desc</code>. An index with no output changes nothing and still answers <code>200</code>.</p>
+  </div>
+</section>
+
+<section class="ep" id="dest-n-source">
+  <h3><code>/api/dest/&lt;n&gt;/source</code></h3>
+  <p>Switch one output to its primary or its backup input now.</p>
+  <div class="m"><span class="verb post">POST</span> <span class="role">Role: operator (every method)</span>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>index</code></td><td>int</td><td>Required. The input to switch to. It must be the output's <code>primaryInput</code> or <code>backupInput</code>.</td></tr></table>
+    <pre><code>{"index":1}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>409</code> <code>"Output does not select that input"</code>; <code>404</code> <code>"Failed"</code> when there is no output <code>&lt;n&gt;</code> or the body has no <code>index</code>.</p>
+    <p class="note">A manual switch is not saved: when Rumo restarts, every output starts on its primary. Automatic switching stays in force, so an output moved to an input that is not delivering goes back to one that is.</p>
+  </div>
+</section>
+
+<section class="ep" id="source-set">
+  <h3><code>/api/source/set</code></h3>
+  <p>Switch every output that uses an input, as primary or backup, to that input now.</p>
+  <div class="m"><span class="verb post">POST</span> <span class="role">Role: operator (every method)</span>
+    <p>The same as <a href="#dest-n-source"><code>/api/dest/&lt;n&gt;/source</code></a> on each of those outputs. Outputs that do not use the input are left alone.</p>
+    <pre><code>{"index":1}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>418</code> <code>"Failed"</code> when no output uses that input.</p>
+  </div>
+</section>
+
+<h2 id="monitoring">Monitoring and statistics</h2>
+<p>The live state of every input and output (connection, bit rates, stream contents, TR 101 290 analysis, alarms) is polled from <a href="#api-allstats"><code>/api/allstats</code></a>. It is refreshed once a second, so polling faster returns the same data. For viewers and operators, every URI in these replies loses its query string and any <code>user:password@</code> part.</p>
+
+<section class="ep" id="api-allstats">
+  <h3><code>/api/allstats</code></h3>
+  <p>The main monitoring feed: every input's and every output's status in one reply.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>inputs</code></td><td>array</td><td>One entry per input, in index order. See <a href="#input-stats">Per-input stats object</a>.</td></tr>
+      <tr><td><code>output</code></td><td>array</td><td>One entry per output. See <a href="#output-stats">Per-output stats object</a>.</td></tr>
+    </table>
+    <pre><code>{"inputs":[{"idx":0,"desc":"Studio A","state":"receiving","healthy":true,"errorReason":null, ...}, ...],
+ "output":[{"index":0,"status":"sending","activeInput":0,"onBackup":false, ...}, ...]}</code></pre>
+  </div>
+</section>
+
+<section class="ep" id="api-stats">
+  <h3><code>/api/stats</code></h3>
+  <p>The inputs alone.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <p>Returns the <code>inputs</code> array of <code>/api/allstats</code>. With <code>?idx=&lt;n&gt;</code>, returns that input's object alone; an index with no input returns the whole array.</p>
+    <pre><code>GET /api/stats?idx=0</code></pre>
+  </div>
+</section>
+
+<section class="ep" id="api-outstats">
+  <h3><code>/api/outstats</code></h3>
+  <p>The outputs alone.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <p>Returns <code>{"output":[...]}</code>, as in <code>/api/allstats</code>.</p>
+  </div>
+</section>
+
+<section class="ep" id="input-stats">
+  <h3>Per-input stats object</h3>
+  <p>Blocks can be absent: an input that is not open has no transport figures, and each input type adds only its own. Read keys defensively.</p>
+
+  <h4>State</h4>
+  <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>idx</code>, <code>desc</code>, <code>enable</code>, <code>uri</code></td><td>int, string, bool, string</td><td>The input's index and settings.</td></tr>
+    <tr><td><code>state</code></td><td>string</td><td><code>disabled</code>, <code>opening</code>, <code>waiting</code> (open, nothing received yet), <code>receiving</code>, <code>stalled</code> (was receiving, and then data stopped), <code>error</code> (could not be opened; Rumo keeps trying) or <code>unlicensed</code>.</td></tr>
+    <tr><td><code>healthy</code></td><td>bool</td><td>Enabled, and has delivered data in the last 3 seconds. This is what outputs use to choose between primary and backup.</td></tr>
+    <tr><td><code>errorReason</code></td><td>string or null</td><td>Why there is no usable picture, or null: <code>noData</code>, <code>openFailed</code>, <code>encrypted</code> (scrambled, and no key is set), <code>badKey</code> (the key set is wrong), <code>frozen</code> or <code>unlicensed</code>.</td></tr>
+    <tr><td><code>msSinceData</code></td><td>int</td><td>Milliseconds since data last arrived, -1 if none has since the input opened.</td></tr>
+    <tr><td><code>licenseGraceSec</code></td><td>int or null</td><td>Seconds until this input stops for lack of a license, or null when it is licensed.</td></tr>
+    <tr><td><code>decoderStatus</code>,<br><code>decoderLastError</code>,<br><code>decoderUptimeSec</code></td><td>string, string, int</td><td>The decoder behind the thumbnail and meters. <code>Running</code> is normal. Its errors do not affect outputs.</td></tr>
+    <tr><td><code>audioOnly</code></td><td>bool</td><td>The decoded program has audio and no video.</td></tr>
+    <tr><td><code>audio_levels</code></td><td>string</td><td>Audio meter levels of channels 1 to 16, linear from 0 to 524212 (full scale). It is a string holding a JSON array, for example <code>"[35051,34269,0,...]"</code>, so parse it a second time.</td></tr>
+    <tr><td><code>thumb</code>, <code>thumbTimestampSec</code></td><td>string, int or null</td><td>Path of the thumbnail (see <a href="#thumb-n-jpg"><code>/thumb&lt;n&gt;.jpg</code></a>), and when it was last updated, in Unix seconds.</td></tr>
+  </table>
+
+  <h4>Transport</h4>
+  <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>protocol</code>, <code>time</code></td><td>string, int</td><td><code>UDP</code>, <code>RTP</code>, <code>SRT</code>, <code>HLS</code>, <code>FILE</code> and so on, and seconds since the source opened or connected.</td></tr>
+    <tr><td><code>flow</code></td><td>object</td><td>Transport figures in one shape for UDP, RTP and SRT, on inputs and outputs alike. See <a href="#flow">The flow object</a>.</td></tr>
+    <tr><td><code>bps</code></td><td>int</td><td>Bits per second received. On SRT inputs it is in <code>flow.bps</code> and <code>link.bps</code> instead.</td></tr>
+    <tr><td><code>endpoint</code>, <code>link</code>, <code>window</code>, <code>recv</code></td><td>string, objects</td><td>SRT inputs: the far end; <code>link</code> {<code>bps</code>, <code>rtt</code> (ms), <code>bandwidth</code>, <code>maxBandwidth</code> (Mbps)}; <code>window</code> {<code>flow</code>, <code>congestion</code>, <code>flight</code>}; <code>recv</code> {<code>packets</code>, <code>packetsLost</code>, <code>packetsDropped</code>, <code>packetsRetransmitted</code>, <code>msRcvBuf</code>, ...}. A bonded input has one set per path in <code>nodes</code>[], with <code>node_peer</code> and <code>node_status</code>.</td></tr>
+    <tr><td><code>rtp</code></td><td>object</td><td>RTP inputs: <code>bufferMs</code>, <code>lost</code> (packets missing after reordering), <code>reordered</code>, <code>duplicates</code>, <code>late</code>, <code>overflows</code>, <code>resyncs</code>.</td></tr>
+    <tr><td><code>g711</code>, <code>sip</code></td><td>object</td><td>Telephone audio inputs: <code>g711</code> {<code>codec</code> (<code>PCMU</code>, <code>PCMA</code> or null), <code>bufferMs</code>, <code>msSinceAudio</code> (-1 none yet), <code>lost</code>, <code>late</code>, ...}; for <code>sip://</code> also <code>sip</code> {<code>inCall</code>, <code>caller</code>, <code>callSec</code>, <code>calls</code>}. These inputs read <code>receiving</code> with or without a call, so use <code>sip.inCall</code>.</td></tr>
+    <tr><td><code>file</code></td><td>object</td><td>Packet capture playback: <code>name</code>, <code>loops</code>, <code>packets</code>, <code>skipped</code>, ...</td></tr>
+    <tr><td><code>bufferMs</code>,<br><code>bufferLevelMs</code>,<br><code>bufferHeadroomMs</code>,<br><code>bufferUnderruns</code>,<br><code>bufferSkippedMs</code></td><td>mixed</td><td>Present only when the input's dejitter buffer is on: its configured depth, how much it holds now, the least it has had to spare recently, how often it ran dry, and how much late content was skipped.</td></tr>
+    <tr><td><code>sourceAlarm</code></td><td>object</td><td>More than one sender on the same address: <code>active</code>, <code>locked</code> (the sender being read, or null), <code>others</code>[] {<code>addr</code>, <code>packets</code>, <code>msSinceSeen</code>}.</td></tr>
+  </table>
+
+  <h4 id="flow">The <code>flow</code> object</h4>
+  <p>Present on UDP, RTP and SRT inputs and outputs. A figure the protocol cannot measure is null, not 0.</p>
+  <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>protocol</code>, <code>direction</code></td><td>string</td><td><code>UDP</code>, <code>RTP</code> or <code>SRT</code>; <code>in</code> or <code>out</code>.</td></tr>
+    <tr><td><code>connected</code></td><td>bool</td><td>SRT: the far end is connected. UDP and RTP: data is moving.</td></tr>
+    <tr><td><code>peer</code>, <code>clients</code></td><td>string, int</td><td>Far end as <code>host:port</code> when known; <code>clients</code> is the number of receivers on an SRT listener output.</td></tr>
+    <tr><td><code>bps</code></td><td>int</td><td>Current bits per second.</td></tr>
+    <tr><td><code>uptimeSec</code>, <code>packets</code>, <code>bytes</code></td><td>int</td><td>Totals since the connection came up.</td></tr>
+    <tr><td><code>packetsLost</code></td><td>int or null</td><td>SRT, and RTP inputs.</td></tr>
+    <tr><td><code>packetsRetransmitted</code>,<br><code>packetsDropped</code>,<br><code>rttMs</code>,<br><code>bufferMs</code></td><td>number or null</td><td>SRT only.</td></tr>
+  </table>
+  <pre><code>"flow":{"protocol":"SRT","direction":"in","connected":true,"peer":"203.0.113.5:39693","uptimeSec":3600,
+        "bps":9553244,"packets":3438600,"bytes":4484632200,"packetsLost":12,"packetsRetransmitted":12,
+        "packetsDropped":0,"rttMs":18.2,"bufferMs":190}</code></pre>
+
+  <h4><code>scan</code> and <code>closedCaptions</code>: programs and streams</h4>
+  <p><code>scan</code> has <code>activeProgram</code> (the program number being decoded) and <code>programs</code>[]: {<code>program_num</code>, <code>pmt_pid</code>, <code>pcr_pid</code>, <code>pmt_version</code>, <code>tags</code> (<code>service_name</code>, <code>service_provider</code>), <code>closedCaptions</code>, <code>streams</code>[]}. Each stream has, as available: <code>pid</code>, <code>codec_type</code>, <code>codec_name</code>, <code>profile</code>, <code>width</code>, <code>height</code>, <code>pix_fmt</code>, <code>field_order</code>, <code>avg_frame_rate</code>, <code>color_primaries</code>, <code>color_transfer</code>, <code>color_space</code>, <code>dynamic_range</code>, <code>bit_rate</code>, <code>sample_rate</code>, <code>channels</code>, <code>channel_layout</code> and <code>tags</code> (<code>language</code>).</p>
+  <p><code>closedCaptions</code>, for the decoded program and per program in <code>scan</code>: <code>present</code>, <code>types</code>[] (for example <code>"cea608"</code>, <code>"cea708"</code>), <code>everSeen</code>, and <code>lastMs</code>, <code>lastMs608</code>, <code>lastMs708</code> (milliseconds since last seen, -1 never).</p>
+
+  <h4><code>etr101290</code>: TR 101 290 summary</h4>
+  <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>alarm</code></td><td>string</td><td>Roll-up: <code>ok</code>, <code>p1</code> or <code>p2</code>. Priority 2 errors only count when <code>p2Enabled</code>.</td></tr>
+    <tr><td><code>enabled</code>, <code>applicable</code>, <code>reason</code></td><td>bool, bool, string</td><td><code>enabled</code> is the setting. <code>applicable</code> is false for sources Rumo repackages itself (RTSP, DASH and <code>hlsinput=2</code>), which cannot be measured. <code>reason</code> says why the checks are not running, and is empty when they are.</td></tr>
+    <tr><td><code>syncState</code></td><td>string</td><td><code>locked</code>, <code>loss</code> or <code>notMeasured</code>.</td></tr>
+    <tr><td><code>p1</code></td><td>object</td><td>Priority 1 checks <code>tsSyncLoss</code>, <code>syncByte</code>, <code>pat</code>, <code>cc</code>, <code>pmt</code> and <code>pid</code> (with <code>missingPids</code>[]). Each is {<code>count</code>, <code>state</code>, <code>lastMs</code>}: <code>state</code> is <code>ok</code>, <code>error</code> (one within the last <code>alarmClearMs</code>), <code>notMeasured</code> or <code>notImplemented</code>; <code>lastMs</code> is milliseconds since the last one, -1 if none.</td></tr>
+    <tr><td><code>p2</code></td><td>object</td><td>Priority 2 checks <code>transportError</code>, <code>crc</code>, <code>pcr</code>, <code>pcrRepetition</code>, <code>pcrDiscontinuity</code>, <code>pts</code> and <code>cat</code>, in the same shape. <code>pcrRepetition</code> and <code>pts</code> add <code>maxIntervalMs</code>. <code>pcrAccuracy</code> is always <code>notMeasured</code>.</td></tr>
+    <tr><td><code>uptimeSec</code>, <code>totalPkts</code>, <code>info</code></td><td>int, int, object</td><td>Time and packets since counting started; <code>info</code> {<code>programs</code>, <code>pids</code>, <code>packetSize</code>}.</td></tr>
+    <tr><td><code>frameRate</code></td><td>object</td><td>Advertised against measured frame rate per video PID: <code>state</code> (<code>ok</code>, <code>mismatch</code>, <code>notMeasured</code>) and <code>pids</code>[] {<code>pid</code>, <code>advertisedFps</code>, <code>measuredFps</code>, <code>interlaced</code>, <code>state</code>, ...}. It does not affect <code>alarm</code>.</td></tr>
+  </table>
+
+  <h4><code>scte35</code> and <code>scrambling</code></h4>
+  <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>scte35</code></td><td>object</td><td><code>count</code>, and the last 32 messages in <code>events</code>[], oldest first: <code>time</code> (Unix seconds), <code>pid</code>, <code>command</code>, <code>commandType</code>, and for <code>splice_insert</code> also <code>eventId</code>, <code>cueOut</code> and <code>cancelled</code>.</td></tr>
+    <tr><td><code>scrambling.mode</code>,<br><code>scrambling.emitDescrambled</code></td><td>string, bool</td><td>The input's BISS settings.</td></tr>
+    <tr><td><code>scrambling.scrambled</code></td><td>bool</td><td>The incoming stream is encrypted.</td></tr>
+    <tr><td><code>scrambling.keyStatus</code></td><td>string</td><td><code>disabled</code> (no BISS set), <code>invalid</code> (no usable key), <code>unknown</code> (not enough data yet), <code>ok</code> or <code>bad</code> (the key does not open the stream).</td></tr>
+    <tr><td><code>scrambling.programs[]</code></td><td>array</td><td>Per program: <code>programNumber</code>, <code>scrambled</code>, <code>keyStatus</code> (null when the program is clear), <code>needsKey</code>.</td></tr>
+  </table>
+
+  <h4 id="alarm-status"><code>flowAlarm</code>, <code>videoFreeze</code>, <code>audioAlarm</code></h4>
+  <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>flowAlarm</code></td><td>object</td><td>No data is arriving: {<code>active</code>, <code>enabled</code>, <code>noDataMs</code>, <code>lossMs</code> (threshold)}.</td></tr>
+    <tr><td><code>videoFreeze</code></td><td>object</td><td>The picture is not changing: {<code>active</code>, <code>enabled</code>, <code>frozenMs</code>, <code>durationMs</code> (threshold)}.</td></tr>
+    <tr><td><code>audioAlarm</code></td><td>object</td><td>Silence: <code>anyActive</code>, and <code>pairs</code>[8] {<code>pair</code> (0-based), <code>active</code>, <code>enabled</code>, <code>levelDbfs</code> (null when not watched), <code>thresholdDbfs</code>, <code>durationMs</code>}.</td></tr>
+  </table>
+</section>
+
+<section class="ep" id="output-stats">
+  <h3>Per-output stats object</h3>
+  <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>index</code></td><td>int</td><td>The output's index, as in <code>/api/dest/&lt;n&gt;</code>.</td></tr>
+    <tr><td><code>status</code></td><td>string</td><td><code>disabled</code>, <code>sending</code>, <code>connecting</code> (an RTMP output, or an SRT caller that lost its receiver, with no working link: for RTMP connecting to the server, waiting for the stream to start, or waiting to retry, which <code>stats.state</code> and <code>stats.error</code> tell apart), <code>listening</code> (an SRT listener with no receiver connected), <code>pending</code> (opening, or retrying after a failure; an SRT caller whose receiver is not there yet), <code>idle</code> (no usable destination) or <code>error</code> (with <code>lastError</code>: the BISS key is not usable, so nothing is sent). While <code>connecting</code> or <code>listening</code> the output reports everything it does while <code>sending</code>.</td></tr>
+    <tr><td><code>activeInput</code>, <code>onBackup</code></td><td>int, bool</td><td>The input being sent now, and whether it is the backup.</td></tr>
+    <tr><td><code>primaryInput</code>,<br><code>backupInput</code>,<br><code>revertToPrimary</code>,<br><code>services</code></td><td></td><td>The output's settings.</td></tr>
+    <tr><td><code>activeThumb</code></td><td>string</td><td>Path of the active input's thumbnail.</td></tr>
+    <tr><td><code>path</code></td><td>string</td><td>The destination URI. This and the fields below are present while <code>sending</code>.</td></tr>
+    <tr><td><code>flow</code></td><td>object</td><td>See <a href="#flow">The flow object</a>. Absent for HLS outputs.</td></tr>
+    <tr><td><code>stats</code></td><td>object or array</td><td>Per-protocol detail. SRT caller: one object with <code>endpoint</code>, <code>time</code>, <code>link</code>, <code>window</code> and <code>recv</code> (the packets sent, despite its name). SRT listener: an array of those, one per connected receiver. UDP and RTP: <code>time</code>, <code>bps</code>. HLS: <code>path</code> (where it is served), <code>state</code> (<code>waiting for keyframe</code>, <code>first segment</code> or <code>live</code>), <code>segments</code>, <code>lastSegmentSec</code>, <code>targetDuration</code>, <code>bps</code>.</td></tr>
+    <tr><td><code>cbr</code></td><td>object</td><td>Outputs with <code>muxrate</code>: <code>muxrateBps</code>, <code>bps</code> (measured), <code>nullPct</code> (share of padding), <code>bufferedMs</code>, <code>droppedPackets</code> (rises when the source is faster than the mux rate), <code>pcrMs</code> and others.</td></tr>
+    <tr><td><code>programs</code></td><td>array</td><td>The programs this output sends, each <code>{"programNumber", "serviceName", "serviceProvider"}</code>: the active input's programs that pass the service filter, named as they go out (the configured service name and provider where set, the source's otherwise). Absent until the active input has been scanned.</td></tr>
+    <tr><td><code>serviceFilter</code>, <code>sdt</code>, <code>scte35Strip</code></td><td>object</td><td>Present when the output selects programs, renames services or removes SCTE-35. <code>serviceFilter.kept</code> lists the selected programs found in the source.</td></tr>
+    <tr><td><code>scrambling</code></td><td>object</td><td><code>mode</code>, <code>active</code>, <code>keyStatus</code> (<code>disabled</code>, <code>ok</code> or <code>invalid</code>), and packet counts.</td></tr>
+  </table>
+  <pre><code>{"index":0,"status":"sending","path":"srt://0.0.0.0:8010?latency=200&amp;mode=listener",
+ "primaryInput":0,"backupInput":1,"revertToPrimary":false,"activeInput":0,"onBackup":false,
+ "services":"all","activeThumb":"/thumb0.jpg",
+ "flow":{"protocol":"SRT","direction":"out","connected":true,"clients":1,"peer":"203.0.113.20:42737","bps":8765425, ...},
+ "stats":[{"endpoint":"203.0.113.20:42737","protocol":"SRT","time":3600, ...}], ...}</code></pre>
+</section>
+
+<section class="ep" id="api-stats-reset">
+  <h3><code>/api/stats/reset</code></h3>
+  <p>Zero the TR 101 290 counters and clear the SCTE-35 list of every input, or of one with <code>?idx=&lt;n&gt;</code>.</p>
+  <div class="m"><span class="verb post">POST</span> <span class="role">Role: operator (every method)</span>
+    <p>No body.</p>
+    <p>Responses: <code>200</code> <code>{}</code>.</p>
+  </div>
+</section>
+
+<section class="ep" id="api-etr101290-status">
+  <h3><code>/api/etr101290/status</code></h3>
+  <p>Per-PID and per-program TR 101 290 detail for one input. The summary is in the stats feed.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <p>Query: <code>idx</code> = input index (default 0).</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>applicable</code>, <code>reason</code>, <code>transport</code></td><td>bool, string, string</td><td>As in the summary.</td></tr>
+      <tr><td><code>pids[]</code></td><td>array</td><td>{<code>pid</code>, <code>pkts</code>, <code>ccErrors</code>, <code>psi</code>, <code>referenced</code> (listed in a PMT), <code>scrambled</code>, <code>msSinceSeen</code>}.</td></tr>
+      <tr><td><code>programs[]</code></td><td>array</td><td>{<code>programNumber</code>, <code>pmtPid</code>, <code>msSincePmt</code>}.</td></tr>
+      <tr><td><code>missingPids[]</code></td><td>array</td><td>PIDs a PMT lists that are missing now.</td></tr>
+      <tr><td><code>frameRate</code></td><td>object</td><td>As in the summary.</td></tr>
+    </table>
+    <pre><code>{"applicable":true,"reason":"","transport":"udp",
+ "pids":[{"pid":256,"pkts":402113,"ccErrors":2,"psi":false,"referenced":true,"scrambled":false,"msSinceSeen":0}, ...],
+ "programs":[{"programNumber":1,"pmtPid":4096,"msSincePmt":85}],"missingPids":[],
+ "frameRate":{"state":"ok","pids":[{"pid":256,"advertised":"60000/1001","advertisedFps":59.94,"measuredFps":59.94,"interlaced":false,"state":"ok"}]}}</code></pre>
+  </div>
+</section>
+
+<h2 id="alarms">Alarms and analysis settings</h2>
+<p>Each input has three configurable alarms: no data arriving, a frozen picture, and silent audio. While no data is arriving, the other two are held off, so a lost input raises one alarm and not three. Alarms are written to the <a href="#events">event log</a> and can be sent to <a href="#webhooks">webhooks</a>.</p>
+
+<section class="ep" id="api-alarms-status">
+  <h3><code>/api/alarms/status</code></h3>
+  <p>The alarm state of every input and nothing else, for a poller that needs only alarms.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <p><code>anyActive</code> for the whole system, and per input <code>idx</code>, <code>desc</code>, <code>anyActive</code>, <code>errorReason</code> and the three alarm objects <a href="#alarm-status">described above</a>.</p>
+    <pre><code>{"anyActive":true,"inputs":[{"idx":0,"desc":"Studio A","anyActive":true,"errorReason":"noData",
+  "flowAlarm":{"active":true,"enabled":true,"lossMs":3000,"noDataMs":12040},
+  "videoFreeze":{"active":false,"durationMs":4000,"enabled":true,"frozenMs":0},
+  "audioAlarm":{"anyActive":false,"pairs":[...]}}, ...]}</code></pre>
+  </div>
+</section>
+
+<section class="ep" id="api-alarms">
+  <h3><code>/api/alarms</code></h3>
+  <p>The settings of all three alarms: global values, and overrides per input.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <p><code>inputs</code> holds only the inputs that override something, keyed by index.</p>
+    <pre><code>{"flow":{"enabled":true,"lossMs":3000},
+ "freeze":{"enabled":true,"durationMs":4000},
+ "audio":{"enabled":false,"thresholdDbfs":-50,"durationMs":4000,"color":"#FF0000","barStyle":"solid"},
+ "inputs":{"1":{"flow":{"enabled":0,"lossMs":-1},"freeze":{"enabled":-1,"durationMs":-1},"audio":{...}}}}</code></pre>
+  </div>
+  <div class="m"><span class="verb put">PUT</span> <span class="verb post">POST</span> <span class="role">Role: admin</span>
+    <p>Partial update: absent fields keep their value. Everything is checked before anything is applied. Takes effect within a second, without reopening the input.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>flow.enabled</code>, <code>flow.lossMs</code></td><td>bool, integer</td><td>No data for this long, 500..600000 ms. Default on, 3000.</td></tr>
+      <tr><td><code>freeze.enabled</code>, <code>freeze.durationMs</code></td><td>bool, integer</td><td>Picture unchanged for this long, 100..3600000 ms. Default on, 4000.</td></tr>
+      <tr><td><code>audio</code></td><td>object</td><td>The fields of <a href="#input-audioAlarm"><code>/api/input/audioAlarm</code></a>. Default off.</td></tr>
+      <tr><td><code>inputs.&lt;n&gt;</code></td><td>object or null</td><td>Overrides for input <code>n</code>, with the same <code>flow</code>, <code>freeze</code> and <code>audio</code> objects. Here <code>enabled</code> is an integer: -1 inherit, 0 off, 1 on. -1 inherits a duration, and <code>thresholdDbfs</code> 1 inherits the threshold. null removes the input's overrides.</td></tr>
+    </table>
+    <pre><code>{"freeze":{"durationMs":10000},"inputs":{"1":{"flow":{"enabled":0}}}}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>400</code> with a message such as <code>"invalid value for flow.lossMs"</code> or <code>"unknown field nope"</code>.</p>
+  </div>
+</section>
+
+<section class="ep" id="input-audioAlarm">
+  <h3><code>/api/input/audioAlarm</code></h3>
+  <p>Global audio-level (silence) alarm settings, the same ones as <code>audio</code> in <a href="#api-alarms"><code>/api/alarms</code></a>. A pair alarms when its level stays below <code>thresholdDbfs</code> for <code>durationMs</code>. An input or pair can override them with <a href="#input-audioAlarm-n"><code>/api/input/audioAlarm/&lt;n&gt;</code></a>.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <p>Returns the global settings plus every input's overrides in <code>regions</code>, one entry per input. <code>audioPairs</code> there shows which pairs the stream has and the input decodes.</p>
+    <pre><code>{"enabled":true,"thresholdDbfs":-50,"durationMs":4000,"color":"#FF0000","barStyle":"solid",
+ "regions":[{"idx":0,"active":true,"desc":"Studio A","enabled":-1,"thresholdDbfs":1,"durationMs":-1,
+   "pairs":[{"enabled":-1,"thresholdDbfs":1,"durationMs":-1}, ...],"audioPairs":[1,1,0,0,0,0,0,0]}, ...]}</code></pre>
+  </div>
+  <div class="m"><span class="verb put">PUT</span> <span class="verb post">POST</span> <span class="role">Role: admin</span>
+    <p>Partial update: absent fields keep their value. All present fields are checked before any is applied.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>enabled</code></td><td>bool</td><td>Global switch. Default false.</td></tr>
+      <tr><td><code>thresholdDbfs</code></td><td>integer</td><td>-100..0. Default -50.</td></tr>
+      <tr><td><code>durationMs</code></td><td>integer</td><td>100..3600000. Default 4000.</td></tr>
+      <tr><td><code>color</code>, <code>barStyle</code></td><td>string</td><td><code>#RRGGBB</code>, and <code>solid</code> or <code>blink</code>: how a client should draw an alarming meter. They do not affect the alarm.</td></tr>
+    </table>
+    <pre><code>{"enabled":true,"thresholdDbfs":-60,"durationMs":5000}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>400</code> <code>"Invalid"</code> for malformed JSON or any field out of range.</p>
+  </div>
+</section>
+
+<section class="ep" id="api-etr101290">
+  <h3><code>/api/etr101290</code></h3>
+  <p>Global TR 101 290 analyzer settings, applied to every input without reopening it. An input's own <code>etr101290Enabled</code> overrides <code>enabled</code>.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <pre><code>{"enabled":true,"enableP2":true,"patTimeoutMs":500,"pmtTimeoutMs":500,"pidTimeoutMs":5000,"pcrRepetitionMs":40,"pcrDiscontinuityMs":100,"ptsRepetitionMs":700,"alarmClearMs":5000,"syncAcquirePkts":5,"syncLossPkts":3, ...}</code></pre>
+  </div>
+  <div class="m"><span class="verb put">PUT</span> <span class="verb post">POST</span> <span class="role">Role: admin</span>
+    <p>Partial update. A value out of range is refused, and then nothing is changed. A GET body can be sent back unchanged.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>enabled</code></td><td>bool</td><td>Run the analyzer. Default true.</td></tr>
+      <tr><td><code>enableP2</code></td><td>bool</td><td>Let priority 2 errors set the input's <code>alarm</code>. They are counted either way. Default true.</td></tr>
+      <tr><td><code>patTimeoutMs</code></td><td>integer</td><td>1.3 max PAT gap. 50..60000, default 500.</td></tr>
+      <tr><td><code>pmtTimeoutMs</code></td><td>integer</td><td>1.5 max PMT gap per program. 50..60000, default 500.</td></tr>
+      <tr><td><code>pidTimeoutMs</code></td><td>integer</td><td>1.6 max gap in a referenced PID. 50..60000, default 5000.</td></tr>
+      <tr><td><code>pcrRepetitionMs</code></td><td>integer</td><td>2.3a max PCR gap. 10..60000, default 40.</td></tr>
+      <tr><td><code>pcrDiscontinuityMs</code></td><td>integer</td><td>2.3b largest unsignalled PCR jump. 50..60000, default 100.</td></tr>
+      <tr><td><code>ptsRepetitionMs</code></td><td>integer</td><td>2.5 max PTS gap. 50..60000, default 700.</td></tr>
+      <tr><td><code>alarmClearMs</code></td><td>integer</td><td>Quiet time after which a check reads <code>ok</code> again. 50..60000, default 5000.</td></tr>
+      <tr><td><code>syncAcquirePkts</code></td><td>integer</td><td>Good sync bytes to regain lock. 1..16, default 5.</td></tr>
+      <tr><td><code>syncLossPkts</code></td><td>integer</td><td>Bad sync bytes to declare loss. 1..16, default 3.</td></tr>
+    </table>
+    <pre><code>{"enableP2":false,"alarmClearMs":10000}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>400</code> <code>"Invalid"</code> for malformed JSON or a number out of range. An on/off field that is not a boolean is ignored.</p>
+  </div>
+</section>
+
+<h2 id="events">Event log</h2>
+<p>Connections, alarms, stream errors, source switches and account changes, kept across restarts. The same events feed the webhooks. <code>input</code> is the input's index, or <code>-1</code> for events that are not about one input.</p>
+
+<section class="ep" id="api-events">
+  <h3><code>/api/events</code></h3>
+  <p>Query the event history.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer (URIs in messages shortened for non-admin)</span>
+    <p>Entries come back oldest first. Without <code>cursor</code>, the newest <code>limit</code> matching entries are returned. To follow the log, pass the last reply's <code>latestCursor</code> as <code>cursor</code>.</p>
+    <table class="fields"><tr><th>Query</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>cursor</code></td><td>string</td><td>Return only entries after this one.</td></tr>
+      <tr><td><code>limit</code></td><td>integer</td><td>Most entries to return, default 500, at most 5000.</td></tr>
+      <tr><td><code>cat</code></td><td>string</td><td>Category: <code>general</code>, <code>input</code>, <code>output</code>, <code>decode</code>, <code>etr101290</code>, <code>scte35</code>, <code>scrambling</code>, <code>license</code>, <code>api</code>, <code>auth</code> or <code>config</code>.</td></tr>
+      <tr><td><code>input</code></td><td>integer</td><td>Input index; <code>-1</code> for entries that are not about one input.</td></tr>
+      <tr><td><code>priority</code></td><td>integer 0-7</td><td>At least this severe: 3 error, 4 warning, 6 info.</td></tr>
+      <tr><td><code>search</code></td><td>string</td><td>Case-insensitive text in the message.</td></tr>
+      <tr><td><code>kind</code></td><td>string</td><td><code>all</code> returns every log entry, not just events. Admin only; ignored for other roles.</td></tr>
+    </table>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>events[].seq</code></td><td>integer</td><td>Number of the entry; each is higher than the last.</td></tr>
+      <tr><td><code>events[].cursor</code></td><td>string</td><td>Position of this entry, for <code>cursor</code>.</td></tr>
+      <tr><td><code>events[].ts</code></td><td>integer</td><td>Unix seconds.</td></tr>
+      <tr><td><code>events[].severity</code></td><td>string</td><td><code>info</code>, <code>warning</code> or <code>error</code>.</td></tr>
+      <tr><td><code>events[].type</code></td><td>string</td><td>Event type (table below); can be empty with <code>kind=all</code>.</td></tr>
+      <tr><td><code>events[].category</code></td><td>string</td><td>As for <code>cat</code>.</td></tr>
+      <tr><td><code>events[].input</code></td><td>integer</td><td>Input index or -1.</td></tr>
+      <tr><td><code>events[].message</code></td><td>string</td><td>Text for people. Do not parse it.</td></tr>
+      <tr><td><code>events[].suppressed</code></td><td>integer</td><td>Only when repeats of this entry were left out: how many.</td></tr>
+      <tr><td><code>latestSeq</code>, <code>latestCursor</code></td><td>integer, string</td><td>The newest entry in the log, whether or not it matched.</td></tr>
+    </table>
+    <pre><code>{"events":[{"seq":333,"cursor":"333","ts":1796400754,"severity":"warning","type":"output.source_switched","category":"output","input":-1,"message":"output srt://0.0.0.0:8010 taking input 1 (primary not delivering)"}],"latestSeq":336,"latestCursor":"336"}</code></pre>
+  </div>
+</section>
+
+<h3 id="event-types">Event types</h3>
+<p>"Input" says whether the event carries an input index (otherwise -1). TR 101 290 error counts are limited to one event per input every 10 seconds; when several kinds are pending the message says how many more.</p>
+<table class="fields">
+  <tr><th>Type</th><th>Severity</th><th>Input</th><th>Meaning</th></tr>
+  <tr><td><code>input.opened</code></td><td>info</td><td>yes</td><td>Source opened.</td></tr>
+  <tr><td><code>input.connect_failed</code></td><td>error</td><td>yes</td><td>Source could not be opened. Logged once until it opens.</td></tr>
+  <tr><td><code>input.unsupported</code></td><td>error</td><td>yes</td><td>The URI is of a kind Rumo does not support.</td></tr>
+  <tr><td><code>input.connected</code></td><td>info</td><td>SIP only</td><td>An SRT caller connected, or a telephone call was answered.</td></tr>
+  <tr><td><code>input.disconnected</code></td><td>warning / info</td><td>SIP only</td><td>The SRT caller disconnected, or the call ended (info when hung up normally).</td></tr>
+  <tr><td><code>input.eos</code></td><td>warning</td><td>yes</td><td>The source ended or stopped; Rumo reopens it.</td></tr>
+  <tr><td><code>input.flow_loss</code></td><td>error</td><td>yes</td><td>Alarm: no data arriving.</td></tr>
+  <tr><td><code>input.flow_ok</code></td><td>info</td><td>yes</td><td>No-data alarm cleared.</td></tr>
+  <tr><td><code>input.restart</code></td><td>info</td><td>yes</td><td>Restart requested through the API.</td></tr>
+  <tr><td><code>input.restarted</code></td><td>info</td><td>yes</td><td>Scheduled restart.</td></tr>
+  <tr><td><code>input.multiple_sources</code></td><td>warning</td><td>yes</td><td>Another sender is sending to the same input and is being ignored.</td></tr>
+  <tr><td><code>input.single_source</code></td><td>info</td><td>yes</td><td>Multiple-sources alarm cleared.</td></tr>
+  <tr><td><code>input.source_changed</code></td><td>warning</td><td>yes</td><td>The sender being read changed.</td></tr>
+  <tr><td><code>input.cc_errors</code></td><td>warning</td><td>yes</td><td>New continuity errors (1.4).</td></tr>
+  <tr><td><code>input.bond</code>, <code>input.reconnect</code></td><td>info, warning</td><td>no</td><td>SRT bonding: second path added; a path is being reconnected.</td></tr>
+  <tr><td><code>input.pcap_record_start</code>,<br><code>input.pcap_record_stop</code></td><td>info</td><td>yes</td><td>Packet recording started; finished.</td></tr>
+  <tr><td><code>input.pcap_record_fail</code></td><td>warning</td><td>yes</td><td>Packet recording stopped on an error.</td></tr>
+  <tr><td><code>input.pcap_upload</code>,<br><code>input.pcap_upload_fail</code></td><td>info, warning</td><td>yes</td><td>Recording uploaded to S3; upload failed.</td></tr>
+  <tr><td><code>input.license_grace</code>,<br><code>input.unlicensed</code></td><td>warning</td><td>yes</td><td>The license no longer covers this input: it will stop; it has stopped.</td></tr>
+  <tr><td><code>input.licensed</code></td><td>info</td><td>yes</td><td>The license covers this input again.</td></tr>
+  <tr><td><code>video.freeze_set</code>,<br><code>video.freeze_clear</code></td><td>warning, info</td><td>yes</td><td>Alarm: picture frozen; cleared.</td></tr>
+  <tr><td><code>audio.alarm_set</code>, <code>audio.alarm_clear</code></td><td>warning, info</td><td>yes</td><td>Alarm: audio pair below threshold; cleared.</td></tr>
+  <tr><td><code>decode.program_missing</code>,<br><code>decode.program_selected</code></td><td>warning, info</td><td>yes</td><td>The program set in <code>programId</code> is not in the stream; it was found.</td></tr>
+  <tr><td><code>decode.pmt_change</code></td><td>info</td><td>no</td><td>The program's streams changed; the decoder restarts.</td></tr>
+  <tr><td><code>decode.stalled</code></td><td>warning</td><td>yes</td><td>The decoder stopped producing pictures and was restarted.</td></tr>
+  <tr><td><code>etr101290.sync_loss</code>,<br><code>etr101290.sync_ok</code></td><td>error, info</td><td>yes</td><td>Transport stream sync lost (1.1); regained.</td></tr>
+  <tr><td><code>etr101290.sync_byte_error</code></td><td>warning</td><td>yes</td><td>New sync byte errors (1.2).</td></tr>
+  <tr><td><code>etr101290.pat_error</code></td><td>error</td><td>yes</td><td>New PAT errors (1.3).</td></tr>
+  <tr><td><code>etr101290.pmt_error</code></td><td>error</td><td>yes</td><td>New PMT errors (1.5).</td></tr>
+  <tr><td><code>etr101290.pid_error</code></td><td>warning</td><td>yes</td><td>New PID errors (1.6).</td></tr>
+  <tr><td><code>etr101290.transport_error</code></td><td>warning</td><td>yes</td><td>New transport errors (2.1).</td></tr>
+  <tr><td><code>etr101290.crc_error</code></td><td>error</td><td>yes</td><td>New CRC errors (2.2).</td></tr>
+  <tr><td><code>etr101290.pcr_error</code></td><td>warning</td><td>yes</td><td>New PCR errors (2.3).</td></tr>
+  <tr><td><code>etr101290.pcr_repetition_error</code></td><td>warning</td><td>yes</td><td>New PCR repetition errors (2.3a).</td></tr>
+  <tr><td><code>etr101290.pcr_discontinuity</code></td><td>warning</td><td>yes</td><td>New unsignalled PCR discontinuities (2.3b).</td></tr>
+  <tr><td><code>etr101290.pts_error</code></td><td>warning</td><td>yes</td><td>New PTS errors (2.5).</td></tr>
+  <tr><td><code>etr101290.cat_error</code></td><td>warning</td><td>yes</td><td>New CAT errors (2.6).</td></tr>
+  <tr><td><code>scte35.splice_insert</code></td><td>info</td><td>no</td><td>Splice insert seen: cue out, cue in or cancelled, with its event id.</td></tr>
+  <tr><td><code>scte35.command</code></td><td>info</td><td>no</td><td>Any other SCTE-35 command.</td></tr>
+  <tr><td><code>scrambling.active</code></td><td>info</td><td>no</td><td>BISS descrambling or scrambling started.</td></tr>
+  <tr><td><code>scrambling.key_invalid</code>,<br><code>scrambling.passthrough</code></td><td>warning</td><td>no</td><td>An input's BISS key is not usable; the stream is relayed as it arrived.</td></tr>
+  <tr><td><code>scrambling.output_failed</code></td><td>error</td><td>no</td><td>An output's BISS key is not usable; the output sends nothing.</td></tr>
+  <tr><td><code>scrambling.error</code>,<br><code>scrambling.unaligned</code></td><td>warning</td><td>no</td><td>Part of the stream could not be descrambled or scrambled.</td></tr>
+  <tr><td><code>output.opened</code></td><td>info</td><td>no</td><td>Output opened.</td></tr>
+  <tr><td><code>output.open_failed</code></td><td>error</td><td>no</td><td>Output could not be opened; Rumo keeps trying.</td></tr>
+  <tr><td><code>output.connected</code>,<br><code>output.disconnected</code></td><td>info</td><td>no</td><td>A receiver connected to, or left, an SRT listener output.</td></tr>
+  <tr><td><code>output.eos</code></td><td>warning</td><td>no</td><td>The output's connection ended; Rumo reopens it.</td></tr>
+  <tr><td><code>output.source_switched</code></td><td>warning</td><td>no</td><td>An output switched input; the message gives the reason.</td></tr>
+  <tr><td><code>license.updated</code></td><td>info</td><td>no</td><td>License checked with the license server.</td></tr>
+  <tr><td><code>license.unlicensed</code>,<br><code>license.licensed</code></td><td>warning, info</td><td>no</td><td>Rumo has no valid license and its inputs will stop; it has one again.</td></tr>
+  <tr><td><code>license.input_count</code></td><td>info</td><td>no</td><td>The licensed number of inputs changed.</td></tr>
+  <tr><td><code>api.tls_cert</code>, <code>api.s3_creds</code></td><td>info</td><td>no</td><td>HTTPS certificate, or S3 key pair, changed through the API.</td></tr>
+  <tr><td><code>auth.login</code></td><td>info</td><td>no</td><td>User logged in.</td></tr>
+  <tr><td><code>auth.login_failed</code></td><td>info</td><td>no</td><td>Failed login.</td></tr>
+  <tr><td><code>auth.login_locked</code></td><td>warning</td><td>no</td><td>Too many failed logins from an address; refused for a period.</td></tr>
+  <tr><td><code>auth.user_created</code>,<br><code>auth.user_deleted</code>,<br><code>auth.role_changed</code></td><td>info</td><td>no</td><td>Account created, deleted, or given another role.</td></tr>
+  <tr><td><code>auth.password_reset</code>,<br><code>auth.password_changed</code></td><td>info</td><td>no</td><td>Password set by an admin; changed by its user.</td></tr>
+  <tr><td><code>auth.no_admin</code></td><td>warning</td><td>no</td><td>No admin account is configured.</td></tr>
+  <tr><td><code>auth.remote_reset</code>,<br><code>auth.remote_reset_rejected</code></td><td>warning</td><td>no</td><td>Password reset issued by TxRx applied; refused.</td></tr>
+  <tr><td><code>webhook.test</code></td><td>info</td><td>no</td><td>Webhook deliveries only (from <code>/api/webhooks/&lt;id&gt;/test</code>); never written to the event log.</td></tr>
+</table>
+
+<h2 id="webhooks">Webhooks</h2>
+<p>Rumo can POST events, log entries, periodic stats and thumbnails to up to 8 HTTP(S) receivers. All webhook paths require admin for every method.</p>
+
+<h3 id="webhook-topics">Topics</h3>
+<table class="fields">
+  <tr><th>Topic</th><th>Matches</th></tr>
+  <tr><td><code>*</code></td><td>Every event (not logs, stats or thumbnails).</td></tr>
+  <tr><td><code>alarm</code></td><td>Alarms being raised and cleared only: <code>input.flow_loss</code>, <code>input.flow_ok</code>, <code>video.freeze_set</code>, <code>video.freeze_clear</code>, <code>audio.alarm_set</code>, <code>audio.alarm_clear</code>, <code>etr101290.sync_loss</code>, <code>etr101290.sync_ok</code>, <code>input.connect_failed</code>, <code>input.disconnected</code>, <code>input.connected</code>. TR 101 290 error counts and output source switches are not included.</td></tr>
+  <tr><td>a category</td><td><code>input</code>, <code>output</code>, <code>video</code>, <code>audio</code>, <code>decode</code>, <code>etr101290</code>, <code>scte35</code>, <code>scrambling</code>, <code>license</code>, <code>api</code>: every event whose type starts with <code>&lt;category&gt;.</code></td></tr>
+  <tr><td>an exact type</td><td>For example <code>output.source_switched</code>. Its first part must be one of the categories above.</td></tr>
+  <tr><td><code>logs</code></td><td>Every log entry of severity info or higher, events included.</td></tr>
+  <tr><td><code>stats.input</code>, <code>stats.output</code>, <code>stats</code></td><td>The input stats, the output stats, or both, every <code>statsIntervalSec</code>.</td></tr>
+  <tr><td><code>thumbnails</code></td><td>Each input's thumbnail, one POST per input every <code>thumbnailIntervalSec</code>, when it has changed.</td></tr>
+</table>
+<p class="note"><code>auth.*</code> events have no category topic and are only received through <code>*</code> or <code>logs</code>. Stats and thumbnails are not filtered by <code>minSeverity</code>.</p>
+
+<h3 id="webhook-delivery">Payload, signing and delivery</h3>
+<p>Each delivery is an HTTP POST with <code>Content-Type: application/json</code> and headers <code>X-Rumo-Event: &lt;type&gt;</code>, <code>X-Rumo-Delivery: &lt;id&gt;</code> (the same on every retry of one delivery, so a receiver can drop duplicates) and <code>X-Rumo-Timestamp: &lt;Unix seconds&gt;</code>. Redirects are not followed.</p>
+<pre><code>{"id":"e55799e2a3644a3739d3ab4ca31cdf20","kind":"event","type":"input.flow_loss","severity":"error","input":0,"message":"no data for 3012 ms","time":"2026-12-04T16:12:34.338Z","timeMs":1796400754338,"test":false,"unit":{"name":"Rumo Studio A","hostname":"c667b13cce96","version":"Docker 2.11"}}</code></pre>
+<table class="fields">
+  <tr><th><code>kind</code></th><th><code>type</code></th><th>Adds</th></tr>
+  <tr><td><code>event</code></td><td>the event type</td><td>Nothing. A test delivery has type <code>webhook.test</code> and <code>test</code> true.</td></tr>
+  <tr><td><code>log</code></td><td><code>log</code></td><td><code>category</code>, <code>event</code> (the event type, or empty), <code>priority</code>, <code>seq</code>.</td></tr>
+  <tr><td><code>stats</code></td><td><code>stats.input</code> or <code>stats.output</code></td><td><code>inputs</code> or <code>outputs</code>: the arrays in <a href="#api-allstats"><code>/api/allstats</code></a>.</td></tr>
+  <tr><td><code>thumbnail</code></td><td><code>thumbnail</code></td><td><code>contentType</code> <code>"image/jpeg"</code>, <code>bytes</code>, <code>image</code> (base64). <code>input</code> is the input's index.</td></tr>
+</table>
+<p>When the hook has a secret, the delivery also has <code>X-Rumo-Signature: sha256=&lt;hex&gt;</code>: the HMAC-SHA256, with the secret as key, of the <code>X-Rumo-Timestamp</code> value, a <code>.</code>, and the request body exactly as received. To verify it in Python:</p>
+<pre><code>import hashlib, hmac
+
+def signature_ok(secret, headers, body):   # secret and body are bytes
+    signed = headers["X-Rumo-Timestamp"].encode() + b"." + body
+    expected = "sha256=" + hmac.new(secret, signed, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, headers.get("X-Rumo-Signature", ""))</code></pre>
+<p>Deliveries to one hook are sent one at a time, in order, and a slow receiver does not delay the others. A 2xx reply is success. A network error, <code>408</code>, <code>429</code> or <code>5xx</code> is retried up to twice, after 2 s and then 10 s; any other status fails at once. Up to 256 deliveries wait per hook, and beyond that the oldest is dropped. Stats and thumbnails still waiting when the next ones are due are replaced by them. Disabling a hook discards what is waiting for it.</p>
+
+<section class="ep" id="api-webhooks-topics">
+  <h3><code>/api/webhooks/topics</code></h3>
+  <p>What a hook may subscribe to.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: admin</span>
+    <pre><code>{"special":["*","alarm","logs","stats","stats.input","stats.output","thumbnails"],"categories":["input","output","video","audio","decode","etr101290","scte35","scrambling","license","api", ...],"alarmTypes":["input.flow_loss","input.flow_ok", ...],"severities":["info","warning","error"]}</code></pre>
+    <p>Other methods: <code>405</code>.</p>
+  </div>
+</section>
+
+<section class="ep" id="api-webhooks">
+  <h3><code>/api/webhooks</code></h3>
+  <p>List hooks with delivery status, or create one.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: admin</span>
+    <p>The secret is never returned, only <code>secretSet</code>.</p>
+    <pre><code>{"webhooks":[{"id":1,"name":"NOC","enable":true,"url":"https://noc.example.com/hooks/rumo","topics":["alarm"],"minSeverity":"info","timeoutMs":5000,"verifyTls":true,"statsIntervalSec":10,"thumbnailIntervalSec":30,"secretSet":true,"status":{"queued":0,"delivered":42,"failed":1,"dropped":0,"lastHttpStatus":200,"lastError":"","lastAttemptMs":1796400760344,"lastSuccessMs":1796400760344}}]}</code></pre>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>status.queued</code></td><td>integer</td><td>Deliveries waiting.</td></tr>
+      <tr><td><code>status.delivered</code>, <code>failed</code>, <code>dropped</code></td><td>integer</td><td>Counts since Rumo started. <code>failed</code>: gave up; <code>dropped</code>: pushed out of a full queue.</td></tr>
+      <tr><td><code>status.lastHttpStatus</code></td><td>integer</td><td>0 = no response, or no attempt yet.</td></tr>
+      <tr><td><code>status.lastError</code></td><td>string</td><td>Empty after a success.</td></tr>
+      <tr><td><code>status.lastAttemptMs</code>,<br><code>lastSuccessMs</code></td><td>integer</td><td>Unix milliseconds, 0 if never.</td></tr>
+    </table>
+  </div>
+  <div class="m"><span class="verb post">POST</span> <span class="role">Role: admin</span>
+    <p>Create a hook; it starts at once. Unknown fields are refused.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>url</code></td><td>string</td><td>Required. <code>http://</code> or <code>https://</code>, at most 2048 characters, no whitespace.</td></tr>
+      <tr><td><code>name</code></td><td>string</td><td>At most 64 characters. Default <code>"webhook &lt;id&gt;"</code>.</td></tr>
+      <tr><td><code>enable</code></td><td>bool</td><td>Default true.</td></tr>
+      <tr><td><code>topics</code></td><td>array of string</td><td>1..32 topics (see above). Default <code>["alarm"]</code>.</td></tr>
+      <tr><td><code>minSeverity</code></td><td>string</td><td><code>info</code>, <code>warning</code> or <code>error</code>; applies to events and logs. Default <code>info</code>.</td></tr>
+      <tr><td><code>secret</code></td><td>string</td><td>Signing key, at most 256 characters; empty = unsigned. Write only.</td></tr>
+      <tr><td><code>timeoutMs</code></td><td>integer</td><td>Per attempt, 500..30000. Default 5000.</td></tr>
+      <tr><td><code>verifyTls</code></td><td>bool</td><td>false for a receiver with a self-signed certificate. Default true.</td></tr>
+      <tr><td><code>statsIntervalSec</code></td><td>integer</td><td>1..3600. Default 10.</td></tr>
+      <tr><td><code>thumbnailIntervalSec</code></td><td>integer</td><td>5..3600. Default 30.</td></tr>
+    </table>
+    <pre><code>{"name":"NOC","url":"https://noc.example.com/hooks/rumo","topics":["alarm","output.source_switched"],"secret":"s3cr3t-value"}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success","id":1}</code>; <code>400</code> with a message such as <code>"url is required"</code>, <code>"unknown field \"foo\""</code> or <code>"unknown topic \"inptu\"; see GET /api/webhooks/topics"</code>; <code>409</code> when there are already 8 webhooks; <code>500</code> when the change cannot be saved.</p>
+  </div>
+</section>
+
+<section class="ep" id="api-webhooks-n">
+  <h3><code>/api/webhooks/&lt;id&gt;</code></h3>
+  <p>One hook by its numeric <code>id</code> (given when it was created; not an array index).</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: admin</span>
+    <p>One hook object, as in the list. <code>404</code> <code>"no such webhook"</code>.</p>
+  </div>
+  <div class="m"><span class="verb put">PUT</span> <span class="verb post">POST</span> <span class="role">Role: admin</span>
+    <p>Partial update with the same fields and rules as create. An absent <code>secret</code> keeps the current one and <code>"secret":""</code> clears it, so a GET body can be sent back unchanged.</p>
+    <pre><code>{"enable":false}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>400</code> bad field; <code>404</code> no such webhook; <code>500</code> when the change cannot be saved.</p>
+  </div>
+  <div class="m"><span class="verb delete">DELETE</span> <span class="role">Role: admin</span>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>404</code> no such webhook.</p>
+  </div>
+</section>
+
+<section class="ep" id="api-webhooks-n-test">
+  <h3><code>/api/webhooks/&lt;id&gt;/test</code></h3>
+  <p>Queue a <code>webhook.test</code> delivery to one hook, whatever its topics, minimum severity or enable setting.</p>
+  <div class="m"><span class="verb post">POST</span> <span class="verb put">PUT</span> <span class="role">Role: admin</span>
+    <p>No body. The reply only means the test was queued; the outcome shows in the hook's <code>status</code>.</p>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Queued"}</code>; <code>404</code> no such webhook; <code>405</code> other methods.</p>
+  </div>
+</section>
+
+<h2 id="pictures">Pictures and streams</h2>
+<p>Input thumbnails and HLS output files. These paths are outside <code>/api/</code>.</p>
+<p class="note">No login is needed for <code>/thumb&lt;n&gt;.jpg</code> or <code>/hls/...</code>, since players and image tags cannot log in. Thumbnails and HLS outputs are therefore visible to anyone who can reach Rumo's web port.</p>
+
+<section class="ep" id="thumb-n-jpg">
+  <h3><code>/thumb&lt;n&gt;.jpg</code></h3>
+  <p>Latest thumbnail of input <code>n</code> (0-based), 640 pixels wide. It is updated up to four times a second, or once per key frame when the input's <code>decodeMode</code> is <code>keyframe</code>.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: none (no login required)</span>
+    <p>Responses: <code>200</code> <code>image/jpeg</code>; <code>404</code> when the input has no picture now. An audio-only program has an "Audio Only" picture. When polling, add a changing query string (for example <code>?t=1796400786</code>) to get past caches.</p>
+  </div>
+</section>
+
+<section class="ep" id="hls-name-file">
+  <h3><code>/hls/&lt;name&gt;/&lt;file&gt;</code></h3>
+  <p>The playlist and segments of an <code>hls://&lt;name&gt;</code> output. Give players <code>/hls/&lt;name&gt;/index.m3u8</code>.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: none (no login required)</span>
+    <p>The playlist is <code>application/vnd.apple.mpegurl</code> with <code>Cache-Control: no-cache</code>; segments are <code>video/mp2t</code> with <code>Cache-Control: max-age=60</code>. Both carry <code>Access-Control-Allow-Origin: *</code>, so a web page elsewhere can play them. HEAD is also answered.</p>
+    <pre><code>http://192.168.1.50:8000/hls/studio-a/index.m3u8</code></pre>
+    <p>Responses: <code>200</code>; <code>404</code> when there is no such output or it has not produced its first segment yet.</p>
+  </div>
+</section>
+
+<h2 id="server">Server, HTTPS and name</h2>
+<p>Rumo's version and limits, its name, and how its web port is served.</p>
+
+<section class="ep" id="caps">
+  <h3><code>/api/caps</code></h3>
+  <p>Product, software version and limits. A client can call it first to confirm that it is talking to Rumo and to learn the version.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>product</code></td><td>string</td><td>Always <code>"rumo"</code>.</td></tr>
+      <tr><td><code>rumo_version</code></td><td>string</td><td>The running version, for example <code>"Docker 2.11"</code>.</td></tr>
+      <tr><td><code>srt_version</code></td><td>string</td><td>Version of the SRT library.</td></tr>
+      <tr><td><code>input_count</code>,<br><code>licensed_inputs</code>,<br><code>max_inputs</code></td><td>integer</td><td>Inputs configured, inputs the license allows, and the most Rumo takes with any license.</td></tr>
+      <tr><td><code>stream_ports</code></td><td>object or null</td><td>The UDP ports inputs and outputs can listen on, <code>first</code> to <code>last</code>. null when there is no such limit (with <code>deploy-rumo --host-network</code>) or the range is not known.</td></tr></table>
+    <pre><code>{"product":"rumo","rumo_version":"Docker 2.11","srt_version":"1.5.7","input_count":2,"licensed_inputs":2,"max_inputs":8,"stream_ports":{"first":8002,"last":8050}, ...}</code></pre>
+  </div>
+</section>
+
+<section class="ep" id="system-name">
+  <h3><code>/api/system/name</code></h3>
+  <p>Rumo's name, shown in the web UI and sent in every webhook. It is separate from the host name.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <pre><code>{"name":"Rumo Studio A"}</code></pre>
+  </div>
+  <div class="m"><span class="verb put">PUT</span> <span class="verb post">POST</span> <span class="role">Role: admin</span>
+    <pre><code>{"name":"Rumo Studio A"}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>. A body without <code>name</code> changes nothing and still answers <code>200</code>. Any other method gets <code>405</code>.</p>
+  </div>
+</section>
+
+<section class="ep" id="web-https">
+  <h3><code>/api/web/https</code></h3>
+  <p>HTTPS: whether it is on, its port, and the certificate it serves.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>enable</code></td><td>boolean</td><td>The setting. Default <code>false</code>.</td></tr>
+      <tr><td><code>listening</code></td><td>boolean</td><td>Whether HTTPS is running now.</td></tr>
+      <tr><td><code>publicPort</code></td><td>integer or null</td><td>The port to connect to, as in <code>https://&lt;server&gt;:&lt;publicPort&gt;</code>. null when the installation has no HTTPS port; give it one with <code>deploy-rumo --https PORT</code>.</td></tr>
+      <tr><td><code>port</code>, <code>portFixed</code></td><td>integer or null, boolean</td><td>The port Rumo itself listens on, which can differ from <code>publicPort</code>. <code>portFixed</code> is true when <code>deploy-rumo</code> set it, and then it cannot be changed here.</td></tr>
+      <tr><td><code>certificate</code></td><td>object</td><td>The same object <a href="#web-tlscert"><code>GET /api/web/tlscert</code></a> returns.</td></tr></table>
+    <pre><code>{"certificate":{"present":true,"selfSigned":true, ...},"enable":true,"listening":true,"port":443,"portFixed":true,"publicPort":8001}</code></pre>
+  </div>
+  <div class="m"><span class="verb put">PUT</span> <span class="verb post">POST</span> <span class="role">Role: admin</span>
+    <p>Partial update. If no certificate is installed when HTTPS is first turned on, a self-signed one is generated. Open connections to the web port are closed after the reply.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>enable</code></td><td>boolean</td><td>Turn HTTPS on or off.</td></tr>
+      <tr><td><code>port</code></td><td>integer</td><td>1 to 65535, only when <code>portFixed</code> is false.</td></tr></table>
+    <pre><code>{"enable":true}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>400</code> with a reason such as <code>"https.enable must be a boolean"</code>, <code>"the HTTPS port is set by deploy-rumo; change it with deploy-rumo --https PORT"</code> or <code>"HTTPS has no port on this server; give it one with deploy-rumo --https PORT"</code>. Any other method gets <code>405</code>.</p>
+  </div>
+</section>
+
+<section class="ep" id="web-http">
+  <h3><code>/api/web/http</code></h3>
+  <p>Plain HTTP: whether it answers clients on the network.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>enable</code></td><td>boolean</td><td>The setting. <code>false</code> asks for HTTPS only.</td></tr>
+      <tr><td><code>remote</code></td><td>boolean</td><td>Whether plain HTTP answers clients on the network right now. It is <code>true</code> whenever HTTPS cannot be reached, even with <code>enable</code> <code>false</code>, so that Rumo is never left unreachable.</td></tr>
+      <tr><td><code>port</code></td><td>integer</td><td>The plain HTTP port. It is set when Rumo is installed and cannot be changed here.</td></tr></table>
+    <pre><code>{"enable":true,"port":8000,"remote":true}</code></pre>
+  </div>
+  <div class="m"><span class="verb put">PUT</span> <span class="verb post">POST</span> <span class="role">Role: admin</span>
+    <p>Turns plain HTTP on or off. Open connections to the web port are closed after the reply.</p>
+    <pre><code>{"enable":false}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Success"}</code>; <code>400</code> with a reason, for example <code>"HTTPS is not running; enable it before turning HTTP off"</code>. Any other method gets <code>405</code>.</p>
+    <p class="note">This covers everything on the web port, thumbnails and HLS outputs included. Players must then use the HTTPS address.</p>
+  </div>
+</section>
+
+<section class="ep" id="web-tlscert">
+  <h3><code>/api/web/tlscert</code></h3>
+  <p>The certificate and private key served by HTTPS. Install your own certificate, or go back to a self-signed one. A certificate can also be installed on the server itself with <code>deploy-rumo --cert</code>.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <p>Returns the installed certificate's identity. When there is none, the reply is just <code>{"present":false}</code>.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>present</code></td><td>boolean</td><td>A certificate is installed. The other fields appear only when this is <code>true</code>.</td></tr>
+      <tr><td><code>selfSigned</code></td><td>boolean</td><td>Subject and issuer are identical.</td></tr>
+      <tr><td><code>subject</code>, <code>issuer</code></td><td>string</td><td>Distinguished names.</td></tr>
+      <tr><td><code>notBefore</code>, <code>notAfter</code></td><td>string</td><td>Validity, in the form <code>"Mar  4 16:12:48 2027 GMT"</code>.</td></tr>
+      <tr><td><code>daysRemaining</code></td><td>integer</td><td>Whole days until <code>notAfter</code>. Negative once the certificate has expired. An expired certificate is still served, and clients warn about it.</td></tr>
+      <tr><td><code>fingerprint</code></td><td>string</td><td>SHA-256 of the certificate, as uppercase hex pairs separated by colons.</td></tr></table>
+    <pre><code>{"daysRemaining":89,"fingerprint":"ED:B9:...:53:21","issuer":"C=US, O=Example CA, CN=Example CA R1","notAfter":"Mar  4 16:12:48 2027 GMT","notBefore":"Dec  4 16:12:48 2026 GMT","present":true,"selfSigned":false,"subject":"CN=rumo.example.com"}</code></pre>
+  </div>
+  <div class="m"><span class="verb put">PUT</span> <span class="verb post">POST</span> <span class="role">Role: admin</span>
+    <p>Installs a certificate and its private key. Both are checked before anything is replaced, so a refused upload leaves the current certificate in place. Refused unless the request arrives over HTTPS, so turn HTTPS on first; it starts with a self-signed certificate. Open connections to the web port are closed after the reply.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>cert</code></td><td>string</td><td>Required. PEM certificate. Put the server certificate first, followed by any intermediate certificates.</td></tr>
+      <tr><td><code>key</code></td><td>string</td><td>Required. Unencrypted PEM private key (EC or RSA) matching the certificate.</td></tr></table>
+    <pre><code>{"cert":"-----BEGIN CERTIFICATE-----\nMIIB...\n-----END CERTIFICATE-----\n","key":"-----BEGIN PRIVATE KEY-----\nMIGH...\n-----END PRIVATE KEY-----\n"}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Certificate installed"}</code>; <code>400</code> <code>"Expected {\"cert\": PEM, \"key\": PEM}"</code> when a field is missing, or a reason such as <code>"the private key does not match the certificate"</code>; <code>403</code> <code>"A private key must be sent via localhost or TLS"</code> over plain HTTP.</p>
+  </div>
+  <div class="m"><span class="verb delete">DELETE</span> <span class="role">Role: admin</span>
+    <p>Replaces the installed certificate and key with a new self-signed pair. HTTPS stays on.</p>
+    <p>Responses: <code>200</code> <code>{"status":true,"message":"Reverted to a self-signed certificate"}</code>.</p>
+  </div>
+  <p>Any other method gets <code>405</code>.</p>
+</section>
+
+<h2 id="system">Host status</h2>
+<p>Read-only views of the server: health, CPU and memory, hardware and network. Rumo runs in a container, and cannot change the server's network, time zone or host name; those are set on the server itself. Any role can read these paths.</p>
+<p>Unless Rumo runs on the server's own network (<code>deploy-rumo --host-network</code>), the network paths, the host name and the traffic counters describe Rumo's container and not the server. CPU, memory, uptime and temperature are always the server's.</p>
+<p>Response envelope: most replies here carry <code>"status"</code> and <code>"message"</code> beside the data, and both are strings: <code>"200"</code> and <code>"OK"</code> on success, or the HTTP status code and the reason on an error. Entries marked "raw" return their data with no envelope.</p>
+
+<section class="ep" id="system-health">
+  <h3><code>/api/system/health</code></h3>
+  <p>Uptime, time and temperature.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>uptime_seconds</code>, <code>uptime_human</code></td><td>integer, string</td><td>Time since the server booted.</td></tr>
+      <tr><td><code>datetime</code></td><td>string</td><td>Local time in Rumo's time zone, format <code>"Weekday, DD Mon YYYY HH:MM:SS"</code>.</td></tr>
+      <tr><td><code>temperature_c</code></td><td>integer or null</td><td>Hottest sensor, in degrees C; <code>null</code> when none can be read, as on most cloud servers.</td></tr>
+    </table>
+    <pre><code>{"uptime_seconds":1471158,"uptime_human":"17 Days 0 Hours 39 Minutes","datetime":"Friday, 04 Dec 2026 16:11:32","temperature_c":58,"status":"200","message":"OK"}</code></pre>
+  </div>
+</section>
+
+<section class="ep" id="system-sysinfo">
+  <h3><code>/api/system/sysinfo</code></h3>
+  <p>CPU and memory usage. Raw (no envelope).</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>cpu.totalUsage</code></td><td>integer</td><td>The whole server's CPU usage, 0-100 percent, over the last second.</td></tr>
+      <tr><td><code>cpu.numCores</code>, <code>cpu.cores</code></td><td>integer, array</td><td>Number of logical CPUs, and the usage of each.</td></tr>
+      <tr><td><code>memory.total</code>, <code>memory.available</code></td><td>integer</td><td>The server's memory, in kB.</td></tr>
+      <tr><td><code>container.cpuUsedCores</code>,<br><code>cpuCores</code>,<br><code>cpuUsagePct</code></td><td>number, number, integer</td><td>CPU cores Rumo is using, cores it may use, and the first as a percentage of the second.</td></tr>
+      <tr><td><code>container.memoryUsedBytes</code>,<br><code>memoryLimitBytes</code></td><td>integer</td><td>Memory Rumo is using, and its limit when it has one, in bytes.</td></tr>
+    </table>
+    <pre><code>{"container":{"cpuCores":20,"cpuUsagePct":1,"cpuUsedCores":0.19,"memoryUsedBytes":191275008},"cpu":{"cores":[35,36,24,...],"numCores":20,"totalUsage":17},"memory":{"available":9645332,"total":32566524}}</code></pre>
+    <p class="note">The usage figures are missing for about a second after Rumo starts.</p>
+  </div>
+</section>
+
+<section class="ep" id="system-info">
+  <h3><code>/api/system/info</code></h3>
+  <p>Server identity and hardware. Raw (no envelope).</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <p>A field the server does not report is left out.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>hardwareVendor</code>,<br><code>hardwareModel</code>,<br><code>chassis</code></td><td>string</td><td>The server's make, model and kind.</td></tr>
+      <tr><td><code>firmwareVersion</code>, <code>firmwareDate</code></td><td>string</td><td>BIOS version and date.</td></tr>
+      <tr><td><code>cpuModel</code>,<br><code>cpuCount</code>,<br><code>cpuSockets</code>,<br><code>cpuCoresPerSocket</code>,<br><code>cpuThreadsPerCore</code></td><td>string, integers</td><td>CPU model and topology.</td></tr>
+      <tr><td><code>dimmCount</code>, <code>dimmTotalGb</code>, <code>dimms</code></td><td>integers, array</td><td>Installed memory modules.</td></tr>
+      <tr><td><code>kernel</code>, <code>architecture</code></td><td>string</td><td>The server's kernel and architecture.</td></tr>
+      <tr><td><code>operatingSystem</code>, <code>staticHostname</code></td><td>string</td><td>Those of Rumo's container, not the server.</td></tr>
+      <tr><td><code>container</code></td><td>object</td><td><code>runtime</code>, <code>id</code>, and the limits Rumo was given, when there are any: <code>cpuLimit</code>, <code>cpuset</code>, <code>memoryLimitBytes</code>.</td></tr>
+    </table>
+    <pre><code>{"architecture":"x86-64","chassis":"server","container":{"id":"c667b13cce96...","runtime":"docker", ...},"cpuCount":20,"cpuModel":"Intel(R) Core(TM) Ultra 7 265F","kernel":"Linux 6.8.0-149-generic", ...}</code></pre>
+  </div>
+</section>
+
+<section class="ep" id="system-network">
+  <h3><code>/api/system/network</code></h3>
+  <p>Network status in one call: DNS servers, host name, time zone, local time and every interface.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <p>Each element of <code>ifaces</code> is the object described under <a href="#system-network-name"><code>/api/system/network/&lt;name&gt;</code></a>.</p>
+    <pre><code>{"dns":["192.168.1.1"],"hostname":"rumo-01","timezone":"UTC","datetime":"Friday, 04 Dec 2026 16:11:32","readOnly":true,"ifaces":[{"name":"ETH1","addr":"192.168.1.50", ...}],"status":"200","message":"OK"}</code></pre>
+    <p class="note">The parts are also served on their own: <code>/api/system/network/ifaces</code> (the interface names), <code>/api/system/network/dns</code> and <code>/api/system/network/hostname</code>.</p>
+  </div>
+</section>
+
+<section class="ep" id="system-network-name">
+  <h3><code>/api/system/network/&lt;name&gt;</code></h3>
+  <p>One interface. <code>&lt;name&gt;</code> is <code>ETH1</code>, <code>ETH2</code>, <code>WLAN1</code> and so on.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>name</code>, <code>ifname</code></td><td>string</td><td>The name used here, and the system's own (for example <code>eno1</code>).</td></tr>
+      <tr><td><code>type</code></td><td>string</td><td><code>"ethernet"</code> or <code>"wifi"</code>.</td></tr>
+      <tr><td><code>addr</code>, <code>mask</code>, <code>gw</code></td><td>string</td><td>Primary IPv4 address, its netmask, and the default gateway.</td></tr>
+      <tr><td><code>ipv4</code>, <code>ipv6</code></td><td>array</td><td>All addresses. IPv4 entries are {<code>addr</code>, <code>prefix</code>, <code>dynamic</code>}.</td></tr>
+      <tr><td><code>dhcp</code></td><td>boolean</td><td>The primary address came from DHCP.</td></tr>
+      <tr><td><code>mac</code>, <code>mtu</code></td><td>string, integer</td><td>Hardware address and MTU.</td></tr>
+      <tr><td><code>link</code>, <code>speed</code></td><td>boolean, string</td><td>Link detected, and its speed, such as <code>"1000 Mbps"</code>.</td></tr>
+    </table>
+    <pre><code>{"name":"ETH1","ifname":"eno1","label":"ETH1","type":"ethernet","addr":"192.168.1.50","mask":"255.255.255.0","gw":"192.168.1.1","dhcp":false,"ipv4":[{"addr":"192.168.1.50","prefix":24,"dynamic":false}],"ipv6":[],"mac":"58:47:ca:71:1a:2b","mtu":1500,"link":true,"speed":"1000 Mbps","status":"200","message":"OK"}</code></pre>
+    <p>Responses: <code>200</code>; <code>404</code> <code>"Unknown interface"</code>.</p>
+  </div>
+</section>
+
+<section class="ep" id="system-network-stats">
+  <h3><code>/api/system/network/stats</code> and <code>/api/system/network/&lt;name&gt;/stats</code></h3>
+  <p>Traffic counters and current rates, for every interface or one.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <p>For every interface the reply is <code>{"ifaces":[...]}</code>, and for one it is the object alone.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>name</code>, <code>addr</code>, <code>link</code>, <code>max_speed</code></td><td>string, string, boolean, string</td><td>The interface, and the highest speed it supports (<code>"0"</code> when unknown).</td></tr>
+      <tr><td><code>tx_packets</code>, <code>rx_packets</code>, <code>fcs_errors</code></td><td>integer</td><td>Packets sent and received, and receive CRC errors, since boot or the last reset.</td></tr>
+      <tr><td><code>tx_rate_bps</code>, <code>rx_rate_bps</code></td><td>integer</td><td>Bits per second since the previous read. The first read returns 0, so poll at a steady interval.</td></tr>
+    </table>
+    <pre><code>{"name":"ETH1","label":"ETH1","addr":"192.168.1.50","link":true,"max_speed":"2.5 Gbps","tx_packets":1834221,"rx_packets":9921733,"fcs_errors":0,"tx_rate_bps":1203344,"rx_rate_bps":48211990,"status":"200","message":"OK"}</code></pre>
+  </div>
+  <div class="m"><span class="verb delete">DELETE</span> <span class="role">Role: admin</span>
+    <p>With an interface name: sets its counters to zero. They return to their since-boot values when Rumo restarts.</p>
+    <p>Responses: <code>200</code> <code>{"status":"200","message":"OK"}</code>.</p>
+  </div>
+</section>
+
+<section class="ep" id="system-timezone">
+  <h3><code>/api/system/timezone</code></h3>
+  <p>Rumo's time zone, which scheduled input restarts use. It is UTC unless Rumo was given another one when it was started.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <pre><code>{"timezone":"UTC","datetime":"Friday, 04 Dec 2026 16:11:32","status":"200","message":"OK"}</code></pre>
+  </div>
+</section>
+
+<h2 id="system-netdiag">Network diagnostics</h2>
+<p>Ping and traceroute from the server. They run in the background: start one, poll <a href="#system-net-result"><code>/api/system/net/result</code></a> until <code>done</code>, and cancel it if it is no longer needed. Only one runs at a time across all clients.</p>
+
+<section class="ep" id="system-net-ping">
+  <h3><code>/api/system/net/ping</code></h3>
+  <p>Starts a ping.</p>
+  <div class="m"><span class="verb post">POST</span> <span class="verb put">PUT</span> <span class="role">Role: admin</span>
+    <p>Numbers out of range are brought into range, not refused.</p>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>host</code></td><td>string</td><td>Required. Host name or IPv4 address.</td></tr>
+      <tr><td><code>count</code></td><td>integer</td><td>Echoes to send, 1-20. Default 4.</td></tr>
+      <tr><td><code>timeoutMs</code></td><td>integer</td><td>Per-echo timeout, 100-5000 ms. Default 1000.</td></tr>
+      <tr><td><code>intervalMs</code></td><td>integer</td><td>Gap between echoes, 0-2000 ms. Default 200.</td></tr>
+    </table>
+    <pre><code>{"host":"192.168.1.1","count":10}</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":"true","message":"Started"}</code>; <code>400</code> <code>"Invalid"</code> or <code>"Invalid host"</code>; <code>409</code> <code>"Already running"</code>.</p>
+  </div>
+</section>
+
+<section class="ep" id="system-net-traceroute">
+  <h3><code>/api/system/net/traceroute</code></h3>
+  <p>Starts a traceroute. Hops appear in the result as they are found.</p>
+  <div class="m"><span class="verb post">POST</span> <span class="verb put">PUT</span> <span class="role">Role: admin</span>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>host</code></td><td>string</td><td>Required. Host name or IPv4 address.</td></tr>
+      <tr><td><code>maxHops</code></td><td>integer</td><td>1-30. Default 30.</td></tr>
+      <tr><td><code>timeoutMs</code></td><td>integer</td><td>Per-hop timeout, 100-5000 ms. Default 1000.</td></tr>
+    </table>
+    <pre><code>{"host":"example.com","maxHops":20}</code></pre>
+    <p>Responses: as for <a href="#system-net-ping"><code>/api/system/net/ping</code></a>.</p>
+  </div>
+</section>
+
+<section class="ep" id="system-net-result">
+  <h3><code>/api/system/net/result</code></h3>
+  <p>Progress and result of the current or last ping or traceroute. Raw (no envelope).</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>kind</code></td><td>string</td><td><code>"ping"</code> or <code>"traceroute"</code>; empty if nothing has run since Rumo started.</td></tr>
+      <tr><td><code>host</code>, <code>ip</code></td><td>string</td><td>As requested, and as resolved.</td></tr>
+      <tr><td><code>running</code>, <code>done</code>, <code>cancelled</code></td><td>boolean</td><td>Its state.</td></tr>
+      <tr><td><code>message</code></td><td>string</td><td>Failure reason; empty when it went fine.</td></tr>
+      <tr><td><code>sent</code>, <code>received</code></td><td>integer</td><td>Probes sent and replies received.</td></tr>
+      <tr><td><code>minMs</code>, <code>avgMs</code>, <code>maxMs</code></td><td>number</td><td>Round-trip times, filled in when it finishes.</td></tr>
+      <tr><td><code>hops</code></td><td>array</td><td>One per echo or hop: <code>seq</code>, <code>ip</code> (empty on timeout), <code>rttMs</code>, <code>timeout</code>.</td></tr>
+    </table>
+    <pre><code>{"kind":"traceroute","host":"example.com","ip":"93.184.215.14","running":true,"done":false,"cancelled":false,"message":"","sent":3,"received":2,"minMs":0,"avgMs":0,"maxMs":0,"hops":[{"seq":1,"ip":"192.168.1.1","rttMs":0.48,"timeout":false},{"seq":2,"ip":"","rttMs":0,"timeout":true},...]}</code></pre>
+  </div>
+</section>
+
+<section class="ep" id="system-net-cancel">
+  <h3><code>/api/system/net/cancel</code></h3>
+  <p>Stops the running ping or traceroute.</p>
+  <div class="m"><span class="verb post">POST</span> <span class="role">Role: admin (every method)</span>
+    <p>Always <code>200</code> <code>{"status":"true","message":"Cancelled"}</code>, whether or not one was running. Wait until <code>running</code> is false in the result before starting another.</p>
+  </div>
+</section>
+
+</main>
+</div>
+</body>
+</html>
