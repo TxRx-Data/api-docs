@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TxRx Data API Reference</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <meta name="description" content="REST API reference for TxRx Data Rumo and Vista.">
 <style>
 :root { --bg: #ffffff; --fg: #1d2127; --muted: #5b6573; --line: #dde2e8; --accent: #1f5fa8; }
@@ -12,9 +13,13 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-main { max-width: 46rem; margin: 0 auto; padding: 4rem 1.5rem; }
+/* The logo is white, so it sits on a band in the Rumo UI's navy in light and dark mode alike. */
+header { background: #101641; color: #ffffff; }
+header .inner { max-width: 46rem; margin: 0 auto; padding: 2rem 1.5rem; display: flex; align-items: center; gap: 1.25rem; }
+header img { width: 84px; height: auto; flex: none; }
 h1 { font-size: 1.75rem; margin: 0 0 .25rem; }
-.sub { color: var(--muted); margin: 0 0 2.5rem; }
+header .sub { color: #c4cbe0; margin: 0; }
+main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
 a.product { display: block; padding: 1.25rem 1.5rem; margin: 0 0 1rem; border: 1px solid var(--line); border-radius: 8px; color: inherit; text-decoration: none; }
 a.product:hover { border-color: var(--accent); }
 a.product h2 { font-size: 1.15rem; margin: 0 0 .25rem; color: var(--accent); }
@@ -23,9 +28,16 @@ a.product p { margin: 0; color: var(--muted); }
 </style>
 </head>
 <body>
-<main>
+<header>
+<div class="inner">
+<img src="logo.svg" alt="TxRx Data">
+<div>
 <h1>TxRx Data API Reference</h1>
 <p class="sub">REST APIs for TxRx Data products. Each reference matches the latest software release.</p>
+</div>
+</div>
+</header>
+<main>
 <a class="product" href="rumo/">
   <h2>Rumo</h2>
   <p>Inputs, outputs, monitoring and system configuration. <span class="ver" data-version="rumo"></span></p>
