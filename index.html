@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TxRx Data API Reference</title>
+<meta name="description" content="REST API reference for TxRx Data Rumo and Vista.">
+<style>
+:root { --bg: #ffffff; --fg: #1d2127; --muted: #5b6573; --line: #dde2e8; --accent: #1f5fa8; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #15181c; --fg: #e3e7ec; --muted: #9aa5b3; --line: #2c333b; --accent: #7fb2ec; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 46rem; margin: 0 auto; padding: 4rem 1.5rem; }
+h1 { font-size: 1.75rem; margin: 0 0 .25rem; }
+.sub { color: var(--muted); margin: 0 0 2.5rem; }
+a.product { display: block; padding: 1.25rem 1.5rem; margin: 0 0 1rem; border: 1px solid var(--line); border-radius: 8px; color: inherit; text-decoration: none; }
+a.product:hover { border-color: var(--accent); }
+a.product h2 { font-size: 1.15rem; margin: 0 0 .25rem; color: var(--accent); }
+a.product p { margin: 0; color: var(--muted); }
+.ver { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>TxRx Data API Reference</h1>
+<p class="sub">REST APIs for TxRx Data products. Each reference matches the latest software release.</p>
+<a class="product" href="rumo/">
+  <h2>Rumo</h2>
+  <p>Inputs, outputs, monitoring and system configuration. <span class="ver" data-version="rumo"></span></p>
+</a>
+<a class="product" href="vista/">
+  <h2>Vista</h2>
+  <p>Regions, canvas, encoders, ST 2110, monitoring and system configuration. <span class="ver" data-version="vista"></span></p>
+</a>
+</main>
+<script>
+// Each reference's release, written beside it by the publishing workflow.
+document.querySelectorAll("[data-version]").forEach(function (el) {
+  fetch(el.dataset.version + "/version.txt", { cache: "no-cache" })
+    .then(function (r) { return r.ok ? r.text() : ""; })
+    .then(function (v) { if (v.trim()) el.textContent = "Version " + v.trim() + "."; })
+    .catch(function () {});
+});
+</script>
+</body>
+</html>
