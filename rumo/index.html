@@ -105,7 +105,7 @@ p.note { background: var(--note-bg); border-left: 3px solid var(--note-line); pa
 <main>
 <header class="doc">
 <h1>Rumo REST API Reference</h1>
-<p class="sub">TxRx Data Rumo, software version 2.17</p>
+<p class="sub">TxRx Data Rumo, software version 2.17.1</p>
 </header>
 <p>Every Rumo setting the web UI can change, and every status it shows, is available over an HTTP/JSON API on the server Rumo runs on. This reference covers the endpoints intended for integration: inputs, outputs, monitoring and alarms, events and webhooks, packet capture, user accounts, HTTPS, and host status.</p>
 <p>All paths are relative to Rumo's web address, for example <code>http://192.168.1.50:8000/api/allstats</code>. Request and response bodies are JSON unless an entry says otherwise. Input and output numbers in paths are indexes as described in each entry. Fields not listed are reserved: send only what is documented, and ignore unknown fields in responses, since new releases add fields.</p>
