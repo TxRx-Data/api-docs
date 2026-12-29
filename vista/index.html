@@ -147,6 +147,9 @@ p.planned { background: var(--planned-bg); border-left: 3px solid var(--accent);
 <li><a href="#system-diag-package">Diagnostic package</a>
 <ol class="eps"><li><a href="#system-diag"><code>/api/system/diag</code></a></li><li><a href="#system-diag-file"><code>/api/system/diag/file</code></a></li></ol>
 </li>
+<li><a href="#system-firmware">Firmware</a>
+<ol class="eps"><li><a href="#firmware-local"><code>/api/firmware/local</code></a></li><li><a href="#firmware-history"><code>/api/firmware/history</code></a></li><li><a href="#firmware-upload"><code>/api/firmware/upload/&lt;name&gt;</code></a></li><li><a href="#firmware-set"><code>/api/firmware/set</code></a></li></ol>
+</li>
 <li><a href="#system-legacy">Vista-side duplicates</a>
 <ol class="eps"><li><a href="#sysinfo"><code>/api/sysinfo</code></a></li><li><a href="#netinfo"><code>/api/netinfo</code></a></li><li><a href="#ping"><code>/api/ping</code></a></li><li><a href="#net-ping"><code>/api/net/ping</code>, <code>/api/net/traceroute</code>, <code>/api/net/result</code>, <code>/api/net/cancel</code></a></li><li><a href="#ifaces"><code>/api/ifaces</code></a></li></ol>
 </li>
@@ -154,7 +157,7 @@ p.planned { background: var(--planned-bg); border-left: 3px solid var(--accent);
 <main>
 <header class="doc">
 <h1>Vista REST API Reference</h1>
-<p class="sub">TxRx Data Vista multiviewer, software version 2.48.0</p>
+<p class="sub">TxRx Data Vista multiviewer, software version 2.49.0</p>
 </header>
 <p>Every Vista setting the web UI can change, and every status it shows, is available over an HTTP/JSON API on the appliance. This reference covers the endpoints intended for integration: inputs, the canvas and displays, encoder outputs, monitoring and alarms, events and webhooks, user accounts, and system and network settings.</p>
 <p>All paths are relative to the appliance, for example <code>http://192.168.1.50/api/allstats</code>. Request and response bodies are JSON unless an entry says otherwise. Region and encoder numbers in paths are indexes as described in each entry. Fields not listed are reserved: send only what is documented, and ignore unknown fields in responses, since new releases add fields.</p>
@@ -1272,7 +1275,7 @@ curl -s -H "Authorization: Bearer 3f9c0e2a7b6d4c1e8a5f0b2d9e7c6a4b1f3e5d7c9b0a2e
     "dests": [ { "uri": "udp://239.1.1.1:5000?ttl=16", "enable": true, "id": "0" },
                { "uri": "srt://0.0.0.0:9000?mode=listener&amp;latency=200", "enable": true, "id": "5c01f3a9" } ],
     "serviceName": "Vista", "serviceProvider": "TxRx Data", "cbr": true, "muxrateKbps": 0, "pcrPeriodMs": 0,
-    "record": { "enable": false, "path": "/data/record", "segmentSeconds": 600, "maxTotalMB": 20480, "minFreeMB": 2048,
+    "record": { "enable": false, "path": "/data/record", "container": "ts", "segmentSeconds": 600, "maxTotalMB": 20480, "minFreeMB": 2048,
                 "s3": { "enable": false, "bucket": "", "region": "", "prefix": "vista",
                         "credentialsFile": "/data/config/s3.creds", "deleteAfterUpload": false,
                         "endpoint": "", "pathStyle": true } } }
@@ -1337,9 +1340,10 @@ curl -s -H "Authorization: Bearer 3f9c0e2a7b6d4c1e8a5f0b2d9e7c6a4b1f3e5d7c9b0a2e
       <tr><td><code>cbr</code></td><td>boolean</td><td>Constant-bitrate transport stream: null-packet stuffing up to <code>muxrateKbps</code>, PCR on its own timer every <code>pcrPeriodMs</code>, and the video held at its target with filler data and fixed-size GOPs. Hardware IRDs need this. Default true. Turn it off for a long-haul SRT link where the stuffing is wasted bandwidth; the stream is then variable-rate.</td></tr>
       <tr><td><code>muxrateKbps</code></td><td>integer</td><td>Transport stream rate for <code>cbr</code>, in kbps. 0 (default) is automatic: (video + 320 kbps of audio, the AAC and MP2 streams) x 1.12 + 50 kbps. Otherwise 100-500000, and with <code>cbr</code> on it must be at least (bitrateKbps + 320) x 1.03 + 200; the 400 message gives the minimum for the current bit rate.</td></tr>
       <tr><td><code>pcrPeriodMs</code></td><td>integer</td><td>PCR interval for <code>cbr</code>, in ms. 0 (default) is automatic by canvas rate: 40 for 25/50, 33 for 30/60 (including 29.97/59.94), 20 otherwise. Otherwise 10-100.</td></tr>
-      <tr><td><code>record</code></td><td>object</td><td>Record this profile's transport stream to segmented files on the unit's disk, independent of the network destinations. Partial update within the object too. Fields:
+      <tr><td><code>record</code></td><td>object</td><td>Record this profile to segmented files on the unit's disk, independent of the network destinations. Partial update within the object too. Fields:
         <code>enable</code> (boolean, default false);
         <code>path</code> (absolute, no "..", default <code>"/data/record"</code>; to record onto a USB drive or a network share, use a <code>path</code> of a volume from <a href="#vista-storage-volumes"><code>/api/vista/storage/volumes</code></a> or a folder inside it. A path under <code>/media/</code>, <code>/run/media/</code> or <code>/mnt/vista/</code> is written only while that volume is mounted: when the drive is pulled or the share goes away, recording pauses with an <code>encode.record_fail</code> event instead of writing to the system disk, and resumes with <code>encode.record_start</code> once it is back);
+        <code>container</code> (<code>"ts"</code>, the default, or <code>"mov"</code>). <code>ts</code> writes the profile's transport stream as it is. <code>mov</code> puts the same encoded video and the AAC audio, without re-encoding and without the MP2 copy of the audio, into QuickTime files. Each MOV file starts on a keyframe at time 0 and plays by itself; the change to a new file happens at the first keyframe after <code>segmentSeconds</code>, so a file can be up to one keyframe interval longer. The file being written is a fragmented MOV, which still plays if the unit loses power, and becomes an ordinary MOV when it is closed. Changing <code>container</code> restarts the profile, and segments already recorded stay as they are. <code>mov</code> needs the vista-ffmpeg package 8.1.4-7 or later; with an older one nothing is recorded, and an <code>encode.record_fail</code> event says so;
         <code>segmentSeconds</code> (5-3600, default 600);
         <code>maxTotalMB</code> (at least 1, default 20480; oldest segments are deleted beyond it);
         <code>minFreeMB</code> (0 or more, default 2048; no new segment is opened below this much free disk);
@@ -1439,7 +1443,7 @@ PUT /api/vista/s3creds?encoder=1</code></pre>
 
 <section class="ep" id="vista-record">
   <h3><code>/api/vista/record</code></h3>
-  <p>The recording segments of every encoder profile on the unit's disk. Each profile records to its own <code>record.path</code> under generated names, <code>vista_p&lt;id&gt;_&lt;YYYYmmdd-HHMMSS&gt;Z.ts</code> (UTC start time), and these routes only ever list, serve or delete files of exactly that shape for that profile, so other files in the same directory are never touched. Segments outlive their recording, so a profile whose recording is off still lists what it recorded before.</p>
+  <p>The recording segments of every encoder profile on the unit's disk. Each profile records to its own <code>record.path</code> under generated names, <code>vista_p&lt;id&gt;_&lt;YYYYmmdd-HHMMSS&gt;Z.ts</code> or <code>.mov</code> (UTC start time), and these routes only ever list, serve or delete files of exactly that shape for that profile, so other files in the same directory are never touched. Segments outlive their recording, so a profile whose recording is off still lists what it recorded before, and one switched between TS and MOV (<code>record.container</code>) lists both kinds; <code>maxTotalMB</code> covers both together.</p>
   <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
     <p>One entry per profile slot, as described under <code>/api/vista/record/&lt;id&gt;</code>.</p>
     <pre><code>{"status":true,"encoders":[{"encoder":0,"enabled":true,"path":"/data/record","maxTotalMB":20480,"minFreeMB":2048,
@@ -1466,7 +1470,7 @@ PUT /api/vista/s3creds?encoder=1</code></pre>
   <h3><code>/api/vista/record/&lt;id&gt;/&lt;segment&gt;</code></h3>
   <p>One recording segment.</p>
   <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
-    <p>Serves the file as <code>video/mp2t</code> with <code>Content-Disposition: attachment</code>. Range requests are supported, so an interrupted download can be resumed. The segment being written can be downloaded too; the download holds what was written when it started. Segments of one recording concatenate losslessly.</p>
+    <p>Serves the file as <code>video/mp2t</code> (<code>.ts</code>) or <code>video/quicktime</code> (<code>.mov</code>) with <code>Content-Disposition: attachment</code>. Range requests are supported, so an interrupted download can be resumed. The segment being written can be downloaded too; the download holds what was written when it started. TS segments of one recording concatenate losslessly; MOV segments do not, as each is a complete file of its own.</p>
     <pre><code>curl -u admin:PASSWORD -OJ http://UNIT/api/vista/record/0/vista_p0_20261208-140000Z.ts</code></pre>
     <p>Responses: <code>200</code> (or <code>206</code>) with the file; <code>404</code> <code>no such recording</code>, including for a name that is not one of this profile's segments.</p>
   </div>
@@ -2168,8 +2172,8 @@ a=ts-refclk:ptp=IEEE1588-2008:08-00-11-FF-FE-21-E1-B0:127</code></pre>
   <tr><td><code>encode.failed</code></td><td>error</td><td>no</td><td>Encoder disabled after persistent capture failure.</td></tr>
   <tr><td><code>encode.output_connected</code></td><td>info</td><td>no</td><td>An encoder output destination connected.</td></tr>
   <tr><td><code>encode.output_disconnected</code></td><td>warning</td><td>no</td><td>An encoder output destination is unreachable or disconnected.</td></tr>
-  <tr><td><code>encode.record_start</code></td><td>info</td><td>no</td><td>TS recording started.</td></tr>
-  <tr><td><code>encode.record_stop</code></td><td>info</td><td>no</td><td>TS recording stopped.</td></tr>
+  <tr><td><code>encode.record_start</code></td><td>info</td><td>no</td><td>Recording started.</td></tr>
+  <tr><td><code>encode.record_stop</code></td><td>info</td><td>no</td><td>Recording stopped.</td></tr>
   <tr><td><code>encode.record_fail</code></td><td>warning</td><td>no</td><td>Recording failed (low disk, open/write failure, queue overflow).</td></tr>
   <tr><td><code>encode.record_prune</code></td><td>info</td><td>no</td><td>Old recording segments pruned.</td></tr>
   <tr><td><code>encode.record_upload</code></td><td>info</td><td>no</td><td>Recording segment uploaded.</td></tr>
@@ -3007,6 +3011,77 @@ a=ts-refclk:ptp=IEEE1588-2008:08-00-11-FF-FE-21-E1-B0:127</code></pre>
   <div class="m"><span class="verb get">GET</span> <span class="role">Role: admin</span>
     <p>The file as <code>application/octet-stream</code> with <code>Content-Disposition: attachment; filename="&lt;file&gt;"</code>. Use a link or a navigation rather than reading it as JSON. <code>404</code> <code>{"status":false,"message":"no diagnostic package; POST /api/system/diag builds one"}</code> if there is none. Any other method gets <code>405</code>.</p>
   </div>
+</section>
+
+<h2 id="system-firmware">Firmware</h2>
+<p>Install a firmware bundle that is on the unit, for a unit that cannot reach the firmware servers: upload the bundle, then install it. Vista answers these paths itself. A bundle is the encrypted <code>.zip</code> TxRx publishes, and it must keep its original name, <code>vista_&lt;Ubuntu release&gt;_&lt;version&gt;_&lt;timestamp&gt;.zip</code>. Bundles are kept in the home directory of the account vista runs as, and stay there after an install.</p>
+
+<section class="ep" id="firmware-local">
+  <h3><code>/api/firmware/local</code></h3>
+  <p>The bundles on the unit.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <p>The bundles built for this unit's Ubuntu release, newest version first. Always <code>200</code>.</p>
+    <pre><code>{"installed":"2.47.0-1","dir":"/home/vista/","rollback":"vista_resolute_2.48.0_2026-12-23T10-00-00.zip",
+ "updates":[{"file":"vista_resolute_2.48.0_2026-12-23T10-00-00.zip","version":"2.48.0","timestamp":"2026-12-23T10-00-00",
+             "bytes":153092114,"unpacked":false,"installed":false}]}</code></pre>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>installed</code></td><td>string</td><td>The running version.</td></tr>
+      <tr><td><code>dir</code></td><td>string</td><td>Where the bundles are on the unit.</td></tr>
+      <tr><td><code>rollback</code></td><td>string</td><td>The bundle of the last version the unit ran before the running one, out of those on the unit (see <a href="#firmware-history"><code>/api/firmware/history</code></a>); empty if there is none. A bundle that was uploaded and never installed is not offered.</td></tr>
+      <tr><td><code>updates[].file</code></td><td>string</td><td>The bundle's name, as <code>/api/firmware/set</code> takes it.</td></tr>
+      <tr><td><code>updates[].version</code>, <code>updates[].timestamp</code></td><td>string</td><td>Both read from the name.</td></tr>
+      <tr><td><code>updates[].bytes</code></td><td>integer</td><td>File size.</td></tr>
+      <tr><td><code>updates[].unpacked</code></td><td>boolean</td><td>The bundle's unpacked directory is still beside it.</td></tr>
+      <tr><td><code>updates[].installed</code></td><td>boolean</td><td>The bundle is the running version.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="ep" id="firmware-history">
+  <h3><code>/api/firmware/history</code></h3>
+  <p>The versions this unit has run, and where each can be installed from.</p>
+  <div class="m"><span class="verb get">GET</span> <span class="role">Role: viewer</span>
+    <p>One entry for each time the unit changed version, newest first, so a version that was rolled back to appears again. Recorded when vista starts, however the version was installed; an update that is waiting for its reboot is not in it yet. The first history on a unit is taken from the package manager's logs, which go back about a year. Always <code>200</code>.</p>
+    <p>The firmware servers are asked for what they offer, so the reply can take up to about 9 seconds on a unit with no internet; an answer is reused for a minute.</p>
+    <pre><code>{"installed":"2.48.0-1~resolute","downloadChecked":true,
+ "history":[{"version":"2.48.0","installedAt":1798038000,"running":true,"local":true,"download":true,
+             "localFile":"vista_resolute_2.48.0_2026-12-23T15-24-52.zip","downloadFile":"vista_resolute_2.48.0_2026-12-23T15-24-52.zip"},
+            {"version":"2.47.0","installedAt":1797969600,"running":false,"local":false,"download":true,
+             "localFile":"","downloadFile":"vista_resolute_2.47.0_2026-12-22T19-59-06.zip"}]}</code></pre>
+    <table class="fields"><tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>installed</code></td><td>string</td><td>The running version, in full.</td></tr>
+      <tr><td><code>downloadChecked</code></td><td>boolean</td><td>A firmware server answered. When false, every <code>download</code> is null.</td></tr>
+      <tr><td><code>history[].version</code></td><td>string</td><td>The version.</td></tr>
+      <tr><td><code>history[].installedAt</code></td><td>integer</td><td>When it was installed, Unix seconds.</td></tr>
+      <tr><td><code>history[].running</code></td><td>boolean</td><td>It is the running version.</td></tr>
+      <tr><td><code>history[].local</code>, <code>history[].localFile</code></td><td>boolean, string</td><td>Its bundle is on the unit, and the bundle's name; empty if not. Install it with <code>{"update":"&lt;localFile&gt;","local":true}</code>.</td></tr>
+      <tr><td><code>history[].download</code>, <code>history[].downloadFile</code></td><td>boolean or null, string</td><td>A firmware server offers it for this unit's Ubuntu release, and the bundle's name; null and empty when no server answered. Install it with <code>{"update":"&lt;downloadFile&gt;"}</code>.</td></tr>
+    </table>
+    <p class="note">Where there are several builds of a version, the newest is named.</p>
+  </div>
+</section>
+
+<section class="ep" id="firmware-upload">
+  <h3><code>/api/firmware/upload/&lt;name&gt;</code></h3>
+  <p>Upload one bundle. It is only stored; <a href="#firmware-set"><code>/api/firmware/set</code></a> with <code>"local":true</code> installs it.</p>
+  <div class="m"><span class="verb put">PUT</span> <span class="role">Role: admin</span>
+    <p>The request body is the raw file (not multipart). <code>Content-Length</code> is required; chunked transfer encoding is refused. The body is streamed to a hidden temporary file and renamed to <code>&lt;name&gt;</code> only once all <code>Content-Length</code> bytes have arrived, so an aborted upload leaves nothing behind. Uploading an existing name replaces it. <code>Expect: 100-continue</code> is honored. The disk needs room for twice the bundle, since installing unpacks it, plus 2048 MB. The name is checked for the product, a version and this unit's Ubuntu release; the contents are not checked until the install.</p>
+    <pre><code>curl -u admin:PASSWORD -T vista_resolute_2.48.0_2026-12-23T10-00-00.zip \
+  http://UNIT/api/firmware/upload/vista_resolute_2.48.0_2026-12-23T10-00-00.zip</code></pre>
+    <p>Responses: <code>200</code> <code>{"status":true,"name":"vista_resolute_2.48.0_2026-12-23T10-00-00.zip","bytes":153092114}</code>; <code>400</code> for a name that is not a bundle for this unit (the message says what to do about it) or an empty/invalid <code>Content-Length</code>; <code>411</code> <code>Content-Length required</code>; <code>507</code> not enough free space; <code>500</code> when the file cannot be written; <code>403</code> / <code>429</code> from the login check. Every error is <code>{"status":false,"message":"..."}</code> and closes the connection.</p>
+  </div>
+  <p class="note">Any other method answers <code>405</code> <code>Use PUT to upload</code>.</p>
+</section>
+
+<section class="ep" id="firmware-set">
+  <h3><code>/api/firmware/set</code></h3>
+  <p>Install a bundle.</p>
+  <div class="m"><span class="verb put">PUT</span> <span class="role">Role: admin (any method)</span>
+    <p>Send <code>{"update":"&lt;name&gt;","local":true}</code> to install a bundle that is on the unit, as listed by <a href="#firmware-local"><code>/api/firmware/local</code></a>. Without <code>local</code>, or with it false, the bundle is first downloaded from the TxRx firmware servers, which needs internet access. The method is not checked.</p>
+    <p>The reply comes when the install has ended, and nothing else on this API is answered until then. Allow about 30 seconds, or 2 minutes on a unit with no internet, plus the download; give the request a timeout of at least 5 minutes. It is plain text, the log of the update. The new version runs after a reboot.</p>
+    <p>Responses: <code>200</code> installed; <code>400</code> with the log when the bundle is not on the unit, cannot be downloaded, is not encrypted, does not unpack (nothing is installed), or its installer fails; <code>400</code> <code>not a firmware bundle name</code> for a bad name. A body that is not JSON, or has no <code>update</code>, gets no reply.</p>
+  </div>
+  <p class="note">An install without internet works as long as the new version needs no Ubuntu package the unit doesn't have. If it does, the installer fails.</p>
 </section>
 
 <h2 id="system-legacy">Vista-side duplicates</h2>
