@@ -1,6 +1,6 @@
 # TxRx Data API Reference
 
-The published REST API references for Rumo and Vista, served by GitHub Pages at https://txrx-data.github.io/api-docs/.
+The published REST API references for Rumo and Vista, served by GitHub Pages at https://docs.txrxdata.com.
 
 Don't edit the files under `rumo/` and `vista/` by hand. They are built from the API docs sources in
 TxRx-Data/srt-proxy (`docs/api/src`) and pushed here by its `api-docs` workflow when a release build succeeds
